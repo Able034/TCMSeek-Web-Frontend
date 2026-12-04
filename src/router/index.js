@@ -4,8 +4,6 @@ import { useI18n } from 'vue-i18n'
 import Home from '../views/Home.vue'
 import Model from '../views/Model.vue'
 import Structure from '../views/Structure.vue'
-import KnowledgeGraph from '../views/KnowledgeGraph.vue'
-// import KnowledgeGraph from '../views/KnowledgeGraphNeo4j.vue'
 import Medicine from '../views/Medicine.vue'
 import HerbDetail from '../views/HerbDetail.vue'
 import PrescriptionDetail from '../views/PrescriptionDetail.vue'
@@ -50,18 +48,15 @@ const routes = [
     component: Structure,
     meta: { titleKey: 'routes.structure' }
   },
-  // {
-  //   path: '/knowledge-graph-neo4j',
-  //   name: 'KnowledgeGraphNeo4j',
-  //   component: KnowledgeGraphNeo4j,
-  //   meta: { title: '知识图谱（Neo4j版）' }
-
-  // },
   {
     path: '/knowledge-graph',
     name: 'KnowledgeGraph',
-    component: KnowledgeGraph,
+    component: () => import('../views/KnowledgeGraphECharts.vue'),
     meta: { titleKey: 'routes.knowledgeGraph' }
+  },
+  {
+    path: '/knowledge-graph-neo4j',
+    redirect: { name: 'KnowledgeGraph' }
   },
   {
     path: '/medicine',

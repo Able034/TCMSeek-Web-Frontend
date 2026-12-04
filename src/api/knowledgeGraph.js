@@ -1,5 +1,7 @@
 import request from '@/utils/request'
 
+const neo4jGraphPath = '/tcmseek/knowledge-graph-neo4j'
+
 /**
  * 知识图谱（Neo4j）相关 API
  * Knowledge Graph (Neo4j) related APIs
@@ -16,7 +18,15 @@ import request from '@/utils/request'
  * @returns {Promise} GraphResult 数据
  */
 export const getKnowledgeGraph = (params) => {
-  return request.get('/tcmseek/knowledge-graph-neo4j/build', {
+  return request.get(neo4jGraphPath + '/build', {
     params
   })
+}
+
+export const searchNeo4jGraphNodes = (params) => {
+  return request.get(neo4jGraphPath + '/search-center', { params })
+}
+
+export const exportNeo4jGraph = (params) => {
+  return request.get(neo4jGraphPath + '/export', { params, responseType: 'blob' })
 }
