@@ -2,18 +2,18 @@
   <div class="model-page">
     <div class="container">
       <!-- Page Header -->
-      <div class="page-header">
-        <h1>
+      <!-- <div class="page-header"> -->
+        <!-- <h1>
           <el-icon><Cpu /></el-icon>
           {{$t('model.title')}}
-        </h1>
-        <p class="page-description">
+        </h1> -->
+        <!-- <p class="page-description">
           {{$t('model.titleDesc')}}
         </p>
-      </div>
+      </div> -->
 
       <!-- Model Info Cards -->
-      <div class="model-info-grid">
+      <!-- <div class="model-info-grid">
         <div class="info-card card">
           <div class="info-icon">
             <el-icon><MagicStick /></el-icon>
@@ -35,13 +35,13 @@
           <h3>{{$t('model.answer')}}</h3>
           <p>{{$t('model.answerDesc')}}</p>
         </div>
-      </div>
+      </div> -->
 
       <!-- Question Answer Component -->
       <QuestionAnswer />
 
       <!-- Model Features -->
-      <div class="model-features">
+      <!-- <div class="model-features">
         <h2>{{$t('model.features')}}</h2>
         <div class="features-grid">
           <div class="feature-item">
@@ -65,7 +65,7 @@
             <p>{{$t('model.continuousLearningDesc')}}</p>
           </div>
         </div>
-      </div>
+      </div> -->
 
       <!-- Use Cases -->
       <div class="use-cases">

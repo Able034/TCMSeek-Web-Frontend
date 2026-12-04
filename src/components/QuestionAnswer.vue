@@ -150,7 +150,7 @@
         </div>
         <div 
           v-for="(message, index) in currentMessages" 
-          :key="index" 
+          :key="message.id || message.streamId || index"
           class="message"
           :class="[message.type, { pending: message.pending, error: message.isError }]"
         >
@@ -158,7 +158,7 @@
             <el-icon v-if="message.type === 'user'"><User /></el-icon>
             <img v-else class="assistant-avatar-img" :src="aiAvatarUrl" alt="" aria-hidden="true">
           </div>
-          <div class="message-content">
+          <div class="message-content" :class="{ 'has-graph': message.graph?.nodes?.length }">
             <div v-if="message.thinking" class="thinking-block">
               <div class="thinking-header" @click="message.showThinking = !message.showThinking">
                 <span class="thinking-dot"></span>
@@ -169,27 +169,21 @@
                 {{ message.thinking }}
               </div>
             </div>
-            <div class="message-text" v-html="renderRichMessage(message.text)"></div>
+            <div class="message-text">
+              <div v-html="renderRichMessage(message.text)"></div>
+              <AiAnswerGraph v-if="message.graph?.nodes?.length" :graph="message.graph" />
+              <div v-if="mode === 'academic' && message.csvExportId && !expiredCsvExportIds.has(message.csvExportId)"
+                   class="result-actions">
+                <button type="button" class="download-btn" :disabled="Boolean(downloadingCsvId)"
+                        @click="downloadCsv(message.csvExportId)">
+                  {{ downloadingCsvId === message.csvExportId ? $t('model.generating') : $t('qa.downloadFull') }}
+                </button>
+              </div>
+            </div>
             <div class="message-time">{{ message.time }}</div>
           </div>
         </div>
       </div>
-      <div v-if="mode === 'general' && isLoading" class="typing-indicator">
-        <el-icon><Loading /></el-icon>
-        <span>{{$t('model.generating')}}</span>
-      </div>
-
-      <div v-if="mode === 'academic' && csvLink" class="result-actions">
-        <button
-          type="button"
-          class="download-btn"
-          :disabled="isDownloadingCsv"
-          @click="downloadCsv"
-        >
-          {{ isDownloadingCsv ? $t('model.generating') : $t('qa.downloadFull') }}
-        </button>
-      </div>
-
       <div class="input-area">
         <input 
           v-model="inputText"
@@ -198,7 +192,7 @@
           @keyup.enter="sendMessage"
           class="qa-input"
           />
-        <button @click="sendMessage" class="send-btn" :disabled="!inputText.trim() || isLoading">
+        <button @click="sendMessage" class="send-btn" :disabled="!inputText.trim() || isLoading || isConversationOpening">
           <el-icon><Promotion /></el-icon>
           {{$t('model.send')}}
         </button>
@@ -222,23 +216,6 @@
       </div>
     </div>
 
-    <div
-      v-if="mode === 'academic' && graphData"
-      class="graph-panel"
-    >
-      <div class="graph-header">
-        <div class="graph-title">
-          <span>{{ graphTitleText }}</span>
-          <small v-if="graphData.displayedTargets !== undefined && graphData.totalTargets !== undefined">
-            {{ $t('qa.displayInfo', { displayed: graphData.displayedTargets, total: graphData.totalTargets }) }}
-          </small>
-        </div>
-      </div>
-      <div ref="graphContainer" class="graph-canvas"></div>
-      <div class="graph-hint">
-        {{ $t('qa.graphHint') }}
-      </div>
-    </div>
       </section>
     </div>
   </div>
@@ -249,11 +226,12 @@ import { ref, computed, reactive, nextTick, watch, onMounted, onBeforeUnmount } 
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import aiAvatarUrl from '@/assets/icon/ai-avatar.png'
+import AiAnswerGraph from './AiAnswerGraph.vue'
 import {
   chatWithLlm,
+  chatWithLlmStream,
   aichatWithLlm,
   aichatWithLlmStream,
-  toGatewayAiUrl,
   downloadAiExport,
   listAiConversations,
   createAiConversation,
@@ -261,8 +239,7 @@ import {
   updateAiConversation,
   deleteAiConversation
 } from '@/api/llm'
-import { ChatDotRound, Reading, ChatLineRound, UserFilled, ChatDotSquare, User, Promotion, Opportunity, WarningFilled, Loading, Plus, Delete, Edit, Check, Close } from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
+import { ChatDotRound, Reading, ChatLineRound, UserFilled, ChatDotSquare, User, Promotion, Opportunity, WarningFilled, Plus, Delete, Edit, Check, Close } from '@element-plus/icons-vue'
 
 const { t } = useI18n()
 
@@ -302,40 +279,20 @@ const STREAM_MAX_CHARS_PER_TICK = 48
 const isLoading = ref(false)
 const conversationLoading = ref(false)
 const conversationLoadingMore = ref(false)
-const isConversationOpening = ref(false)
+const openingConversations = reactive({ academic: '', general: '' })
+const isConversationOpening = computed(() => Boolean(openingConversations[mode.value]))
 const renamingConversationId = ref('')
 const renamingTitle = ref('')
 const isRenamingConversation = ref(false)
 const errorMessage = ref('')
 const messagesWrapper = ref(null)
-const graphContainer = ref(null)
-let graphInstance = null
-const graphData = ref(null)
-const csvLink = ref('')
-const isDownloadingCsv = ref(false)
+const downloadingCsvId = ref('')
 const expiredCsvExportIds = reactive(new Set())
 let streamScrollTimer = null
-
-const resultLabel = computed(() => {
-  const type = graphData.value?.entityType
-  if (type === 'target') return t('qa.target')
-  if (type === 'compound') return t('qa.compound')
-  return t('qa.result')
-})
-
-const graphTitleText = computed(() => t('qa.graphTitle', { label: resultLabel.value }))
+let activeChatRequest = null
 
 watch(mode, async (newMode) => {
-  if (newMode !== 'general') {
-    errorMessage.value = ''
-    isLoading.value = false
-  }
-  if (newMode !== 'academic') {
-    clearGraph()
-  } else {
-    clearGraphData()
-    updateCsvLinkFromMessages(chatHistory.academic)
-  }
+  errorMessage.value = ''
   await loadConversations(newMode)
   if (currentMessages.value.length) {
     scrollMessagesToBottom()
@@ -386,22 +343,15 @@ const messageTime = (createdAt) => {
 }
 
 const conversationMessageToChat = (message) => ({
+  id: message.id,
   type: message.role === 'user' ? 'user' : 'bot',
   text: message.content || '',
   time: messageTime(message.createdAt),
   thinking: '',
   showThinking: false,
+  graph: message.graph,
   csvExportId: message.csvExportId || ''
 })
-
-const updateCsvLinkFromMessages = (messages = []) => {
-  const lastExportMessage = [...messages]
-    .reverse()
-    .find((message) => message.csvExportId && !expiredCsvExportIds.has(message.csvExportId))
-  csvLink.value = lastExportMessage?.csvExportId
-    ? toGatewayAiUrl(`/ai/exports/${lastExportMessage.csvExportId}`)
-    : ''
-}
 
 const exportIdFromUrl = (url = '') => {
   if (!url) return ''
@@ -412,50 +362,34 @@ const exportIdFromUrl = (url = '') => {
 
 const loadConversationMessages = async (conversationId, targetMode = mode.value) => {
   if (!conversationId) return
-  isConversationOpening.value = targetMode === mode.value
+  openingConversations[targetMode] = conversationId
   setMessagesForMode(targetMode, [])
-  if (targetMode === 'academic') {
-    clearGraph()
-  }
   try {
     const response = await getAiConversationMessages(conversationId, { limit: 100 })
+    if (sessionIdForMode(targetMode) !== conversationId) return
     if (response.code !== 200 || !response.data) {
       throw new Error(t('model.generalModeErrorFallback'))
     }
     const messages = (response.data.messages || []).map(conversationMessageToChat)
     setMessagesForMode(targetMode, messages)
-    if (targetMode === 'academic') {
-      clearGraphData()
-      updateCsvLinkFromMessages(messages)
-    } else {
-      clearGraph()
-    }
-    scrollMessagesToBottom()
+    if (targetMode === mode.value) scrollMessagesToBottom()
   } catch (error) {
+    if (sessionIdForMode(targetMode) !== conversationId) return
     setMessagesForMode(targetMode, [])
     ElMessage.error('历史消息加载失败')
   } finally {
-    if (targetMode === mode.value) {
-      isConversationOpening.value = false
-    }
+    if (openingConversations[targetMode] === conversationId) openingConversations[targetMode] = ''
   }
 }
 
 const selectConversation = async (conversation, targetMode = mode.value) => {
-  if (!conversation?.id || isLoading.value) return
+  if (!conversation?.id || isLoading.value || openingConversations[targetMode] === conversation.id) return
   cancelRenameConversation()
   if (conversation.id === sessionIdForMode(targetMode) && chatHistory[targetMode].length) {
-    if (targetMode === 'academic') {
-      clearGraphData()
-      updateCsvLinkFromMessages(chatHistory[targetMode])
-    }
     scrollMessagesToBottom()
     return
   }
   setSessionIdForMode(targetMode, conversation.id)
-  if (targetMode === 'academic') {
-    clearGraph()
-  }
   await loadConversationMessages(conversation.id, targetMode)
 }
 
@@ -565,9 +499,6 @@ const startNewConversation = async (targetMode = mode.value) => {
     ElMessage.warning('已创建本地新对话，发送后会自动保存')
   }
   setMessagesForMode(targetMode, [])
-  if (targetMode === 'academic') {
-    clearGraph()
-  }
   scrollMessagesToBottom()
 }
 
@@ -641,7 +572,6 @@ const removeConversation = async (conversation) => {
       } else {
         setSessionIdForMode(mode.value, `${mode.value}-${Date.now()}`)
         setMessagesForMode(mode.value, [])
-        clearGraph()
       }
     }
     ElMessage.success('已删除历史对话')
@@ -858,89 +788,6 @@ const buildAcademicPayload = () => {
   }
 }
 
-const disposeGraph = () => {
-  if (graphInstance) {
-    graphInstance.dispose()
-    graphInstance = null
-  }
-}
-
-const clearGraphData = () => {
-  graphData.value = null
-  disposeGraph()
-}
-
-const clearGraph = () => {
-  graphData.value = null
-  csvLink.value = ''
-  disposeGraph()
-}
-
-const renderGraph = () => {
-  if (!graphData.value || !graphData.value.nodes || !graphData.value.nodes.length) {
-    clearGraphData()
-    return
-  }
-  nextTick(() => {
-    if (!graphContainer.value) return
-    if (!graphInstance) {
-      graphInstance = echarts.init(graphContainer.value, null, { renderer: 'canvas' })
-    }
-    const data = graphData.value
-    const entityType = graphData.value.entityType || 'other'
-    const categories = [
-      { name: 'herb', itemStyle: { color: '#2d8659' } },
-      { name: resultLabel.value, itemStyle: { color: entityType === 'compound' ? '#f39c12' : '#8c8cff' } }
-    ]
-    const option = {
-      tooltip: { formatter: (p) => p.data?.label || p.name },
-      legend: [{ data: categories.map((c) => c.name) }],
-      series: [
-        {
-          type: 'graph',
-          layout: 'force',
-          roam: true,
-          label: { show: true, position: 'right', formatter: '{b}' },
-          data: data.nodes.map((n) => {
-            const shortLabel = n.label && n.label.length > 30 ? `${n.label.slice(0, 30)}…` : n.label
-            return {
-              id: n.id,
-              name: shortLabel || n.id,
-              label: { show: true },
-              category: n.type === 'herb' ? 0 : 1,
-              draggable: true,
-              symbolSize: n.type === 'herb' ? 40 : 26,
-              tooltip: { show: true, formatter: n.label || n.id }
-            }
-          }),
-          categories,
-          edges: data.edges.map((e) => ({
-            source: e.source,
-            target: e.target,
-            value: e.type || ''
-          })),
-          force: {
-            repulsion: 120,
-            gravity: 0.1,
-            edgeLength: [60, 120]
-          }
-        }
-      ]
-    }
-    graphInstance.setOption(option)
-  })
-}
-
-const applyGraphFromResponse = (data) => {
-  csvLink.value = toGatewayAiUrl(data?.csvDownloadUrl || '')
-  if (!data?.graph) {
-    clearGraphData()
-    return
-  }
-  graphData.value = data.graph
-  renderGraph()
-}
-
 const findMessageIndex = (history, message) => {
   if (!message) return -1
   return history.findIndex((item) => item === message || (message.streamId && item.streamId === message.streamId))
@@ -991,13 +838,6 @@ const createStreamingPlaceholderUpdater = (history, placeholder) => {
       sourceText += chunk
       start()
     },
-    flush() {
-      stop()
-      visibleText = sourceText
-      updateStreamingPlaceholder(history, placeholder, visibleText)
-      scrollMessagesToBottom()
-      return sourceText
-    },
     getText() {
       return sourceText
     },
@@ -1005,7 +845,7 @@ const createStreamingPlaceholderUpdater = (history, placeholder) => {
   }
 }
 
-const updateAcademicPlaceholder = (history, placeholder, data = {}, fallbackReply = '') => {
+const updateAnswer = (history, placeholder, data, fallbackReply = '') => {
   const { finalText, thinking } = parseReply(data?.reply || fallbackReply)
   const idx = findMessageIndex(history, placeholder)
   if (idx !== -1) {
@@ -1014,6 +854,7 @@ const updateAcademicPlaceholder = (history, placeholder, data = {}, fallbackRepl
       text: finalText,
       thinking,
       showThinking: false,
+      graph: data?.graph,
       csvExportId: exportIdFromUrl(data?.csvDownloadUrl),
       time: formatTime(),
       pending: false
@@ -1021,20 +862,10 @@ const updateAcademicPlaceholder = (history, placeholder, data = {}, fallbackRepl
   }
 }
 
-const shouldFallbackToAcademicJson = (error) => {
+const shouldFallbackToJson = (error) => {
   if (error?.streamEvent) return false
   if (error?.code === 'STREAM_UNSUPPORTED') return true
   return [404, 405, 501].includes(Number(error?.status || 0))
-}
-
-const requestAcademicJsonAnswer = async (payload, history, placeholder) => {
-  const response = await aichatWithLlm(payload)
-  if (response.code !== 200 || !response.data) {
-    throw new Error(t('model.generalModeErrorFallback'))
-  }
-  updateAcademicPlaceholder(history, placeholder, response.data)
-  applyGraphFromResponse(response.data)
-  loadConversations('academic')
 }
 
 const filenameFromDisposition = (disposition = '') => {
@@ -1057,15 +888,11 @@ const parseBlobError = async (data) => {
   }
 }
 
-const csvDownloadErrorMessage = async (error) => {
+const csvDownloadErrorMessage = async (error, exportId) => {
   const status = error?.response?.status
   const body = await parseBlobError(error?.response?.data)
   if (status === 404 || body?.code === 'EXPORT_NOT_AVAILABLE') {
-    const exportId = exportIdFromUrl(csvLink.value)
-    if (exportId) {
-      expiredCsvExportIds.add(exportId)
-    }
-    csvLink.value = ''
+    expiredCsvExportIds.add(exportId)
     return '完整 CSV 结果已过期或不存在，请重新提问生成。'
   }
   if (status === 401) {
@@ -1074,11 +901,11 @@ const csvDownloadErrorMessage = async (error) => {
   return 'CSV下载失败，请稍后重试。'
 }
 
-const downloadCsv = async () => {
-  if (!csvLink.value || isDownloadingCsv.value) return
-  isDownloadingCsv.value = true
+const downloadCsv = async (exportId) => {
+  if (downloadingCsvId.value) return
+  downloadingCsvId.value = exportId
   try {
-    const response = await downloadAiExport(csvLink.value)
+    const response = await downloadAiExport(`/ai/exports/${encodeURIComponent(exportId)}`)
     const blob = new Blob([response.data], {
       type: response.headers?.['content-type'] || 'text/csv;charset=UTF-8'
     })
@@ -1091,9 +918,9 @@ const downloadCsv = async () => {
     document.body.removeChild(link)
     URL.revokeObjectURL(objectUrl)
   } catch (error) {
-    ElMessage.error(await csvDownloadErrorMessage(error))
+    ElMessage.error(await csvDownloadErrorMessage(error, exportId))
   } finally {
-    isDownloadingCsv.value = false
+    downloadingCsvId.value = ''
   }
 }
 
@@ -1102,142 +929,94 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  activeChatRequest?.controller.abort()
+  activeChatRequest?.stop()
   if (streamScrollTimer) {
     window.clearTimeout(streamScrollTimer)
     streamScrollTimer = null
   }
-  clearGraph()
 })
 
 const sendMessage = async () => {
-  if (!inputText.value.trim()) return
-
   const text = inputText.value.trim()
-  const history = chatHistory[mode.value]
+  if (!text || isLoading.value || isConversationOpening.value) return
+
+  const requestMode = mode.value
+  const isAcademic = requestMode === 'academic'
+  const history = chatHistory[requestMode]
   const currentTime = formatTime()
 
-  history.push({
-    type: 'user',
-    text,
-    time: currentTime
-  })
-  scrollMessagesToBottom()
+  errorMessage.value = ''
+  isLoading.value = true
+  history.push({ type: 'user', text, time: currentTime })
   inputText.value = ''
 
-  if (mode.value === 'general') {
-    errorMessage.value = ''
-    isLoading.value = true
-    clearGraph()
-    const payload = buildGeneralPayload(text)
-    const placeholder = {
-      type: 'bot',
-      text: t('model.generating'),
-      time: currentTime,
-      pending: true,
-      thinking: '',
-      showThinking: false
-    }
-    history.push(placeholder)
-    scrollMessagesToBottom()
+  const payload = isAcademic ? buildAcademicPayload() : buildGeneralPayload(text)
+  const placeholder = {
+    streamId: `${requestMode}-stream-${Date.now()}`,
+    type: 'bot',
+    text: t('model.generating'),
+    time: currentTime,
+    pending: true
+  }
+  history.push(placeholder)
+  scrollMessagesToBottom()
 
+  const streamChat = isAcademic ? aichatWithLlmStream : chatWithLlmStream
+  const requestJson = isAcademic ? aichatWithLlm : chatWithLlm
+  const controller = new AbortController()
+  const streamUpdater = createStreamingPlaceholderUpdater(history, placeholder)
+  activeChatRequest = { controller, stop: streamUpdater.stop }
+
+  try {
+    let responseData
     try {
-      const response = await chatWithLlm(payload)
+      responseData = await streamChat(payload, {
+        signal: controller.signal,
+        onDelta: ({ text: chunk }) => {
+          if (chunk) streamUpdater.append(chunk)
+        }
+      })
+    } catch (error) {
+      if (streamUpdater.getText() || !shouldFallbackToJson(error)) throw error
+      const response = await requestJson(payload)
       if (response.code !== 200 || !response.data) {
         throw new Error(t('model.generalModeErrorFallback'))
       }
-      const { finalText, thinking } = parseReply(response.data.reply)
-      const idx = history.indexOf(placeholder)
-      if (idx !== -1) {
-        history.splice(idx, 1, {
+      responseData = response.data
+    }
+
+    if (controller.signal.aborted) return
+    const streamedReply = streamUpdater.getText()
+    if (!responseData?.reply && !streamedReply) {
+      throw new Error(t('model.generalModeErrorFallback'))
+    }
+    updateAnswer(history, placeholder, responseData, streamedReply)
+    loadConversations(requestMode)
+  } catch (error) {
+    if (controller.signal.aborted) return
+    const message = extractErrorMessage(error)
+    const streamedReply = streamUpdater.getText()
+    if (streamedReply) {
+      updateAnswer(history, placeholder, null, streamedReply)
+    } else {
+      const index = findMessageIndex(history, placeholder)
+      if (index !== -1) {
+        history.splice(index, 1, {
           ...placeholder,
-          text: finalText,
-          thinking,
-          showThinking: false,
-          time: formatTime(),
-          pending: false
+          text: message,
+          pending: false,
+          isError: true
         })
       }
-      loadConversations('general')
-    } catch (error) {
-      const message = extractErrorMessage(error)
-      const index = history.indexOf(placeholder)
-      if (index !== -1) {
-        history.splice(index, 1)
-      }
-      history.push({
-        type: 'bot',
-        text: message,
-        time: formatTime(),
-        isError: true
-      })
-      errorMessage.value = message
-      ElMessage.error(message)
-    } finally {
-      isLoading.value = false
-      scrollMessagesToBottom()
     }
-  } else {
-    errorMessage.value = ''
-    isLoading.value = true
-    clearGraph()
-    const payload = buildAcademicPayload()
-    const placeholder = {
-      streamId: `academic-stream-${Date.now()}`,
-      type: 'bot',
-      text: t('model.generating'),
-      time: currentTime,
-      pending: true,
-      thinking: '',
-      showThinking: false
-    }
-    history.push(placeholder)
-    scrollMessagesToBottom()
-
-    let streamedReply = ''
-    const streamUpdater = createStreamingPlaceholderUpdater(history, placeholder)
-    try {
-      const responseData = await aichatWithLlmStream(payload, {
-        onDelta: ({ text: chunk = '' } = {}) => {
-          if (!chunk) return
-          streamUpdater.append(chunk)
-          streamedReply = streamUpdater.getText()
-        }
-      })
-      streamedReply = streamUpdater.flush()
-      const finalData = responseData || { reply: streamedReply }
-      updateAcademicPlaceholder(history, placeholder, finalData, streamedReply)
-      applyGraphFromResponse(finalData)
-      loadConversations('academic')
-    } catch (error) {
-      streamedReply = streamUpdater.getText()
-      streamUpdater.stop()
-      if (!streamedReply && shouldFallbackToAcademicJson(error)) {
-        try {
-          await requestAcademicJsonAnswer(payload, history, placeholder)
-          return
-        } catch (fallbackError) {
-          error = fallbackError
-        }
-      }
-      const message = extractErrorMessage(error)
-      const index = history.indexOf(placeholder)
-      if (index !== -1) {
-        history.splice(index, 1)
-      }
-      history.push({
-        type: 'bot',
-        text: message,
-        time: formatTime(),
-        isError: true
-      })
-      errorMessage.value = message
-      ElMessage.error(message)
-      clearGraph()
-    } finally {
-      streamUpdater.stop()
-      isLoading.value = false
-      scrollMessagesToBottom()
-    }
+    if (mode.value === requestMode) errorMessage.value = message
+    ElMessage.error(message)
+  } finally {
+    streamUpdater.stop()
+    activeChatRequest = null
+    isLoading.value = false
+    if (!controller.signal.aborted && mode.value === requestMode) scrollMessagesToBottom()
   }
 }
 </script>
@@ -1544,17 +1323,6 @@ const sendMessage = async () => {
   color: #666;
 }
 
-.typing-indicator {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: #f3f9ff;
-  color: #1a5f4a;
-  font-size: 13px;
-  border-top: 1px solid #e0e0e0;
-}
-
 .welcome-message h3 {
   color: #2d8659;
   margin-bottom: 10px;
@@ -1617,6 +1385,12 @@ const sendMessage = async () => {
 
 .message-content {
   max-width: 70%;
+}
+
+.message-content.has-graph {
+  width: min(100%, 720px);
+  max-width: calc(100% - 52px);
+  min-width: 0;
 }
 
 .message.user .message-content {
@@ -1775,10 +1549,7 @@ const sendMessage = async () => {
 
 .result-actions {
   display: flex;
-  justify-content: flex-end;
-  padding: 10px 15px 12px;
-  background: #fafafa;
-  border-top: 1px solid #e8eee9;
+  margin-top: 12px;
 }
 
 .qa-input {
@@ -1856,36 +1627,6 @@ const sendMessage = async () => {
   transform: translateY(-2px);
 }
 
-.graph-panel {
-  margin-top: 16px;
-  padding: 16px;
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
-  background: #f9fbff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.graph-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-  gap: 10px;
-}
-
-.graph-title {
-  font-weight: 600;
-  color: #1a5f4a;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.graph-title small {
-  color: #666;
-  font-weight: 400;
-}
-
 .download-btn {
   border: none;
   padding: 8px 12px;
@@ -1904,17 +1645,6 @@ const sendMessage = async () => {
 .download-btn:disabled {
   cursor: not-allowed;
   opacity: 0.65;
-}
-
-.graph-canvas {
-  width: 100%;
-  height: 420px;
-}
-
-.graph-hint {
-  margin-top: 8px;
-  color: #666;
-  font-size: 12px;
 }
 
 @media (max-width: 900px) {

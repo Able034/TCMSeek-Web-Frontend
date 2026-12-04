@@ -168,21 +168,16 @@ const readSseStream = async (response, callbacks = {}) => {
   }
 }
 
-/**
- * Stream a professional/academic DeepSeek answer through SSE.
- * The legacy JSON /aichat endpoint is kept for compatibility.
- * @param {Object} data { sessionId, messages }
- * @param {Object} callbacks { onStart, onDelta, onMetadata, onHeartbeat, onDone, onError }
- * @returns {Promise<Object|null>} final AiChatResponse metadata
- */
-export const aichatWithLlmStream = async (data, callbacks = {}) => {
-  const response = await fetch('/api/ai/aichat/stream', {
+const streamAiChat = async (path, data, callbacks = {}) => {
+  const response = await fetch(`/api/ai${path}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
       ...authHeaders()
     },
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
+    signal: callbacks.signal
   })
 
   if (response.status === 401) {
@@ -196,11 +191,16 @@ export const aichatWithLlmStream = async (data, callbacks = {}) => {
   }
 
   let metadata = null
+  let completed = false
   await readSseStream(response, {
     ...callbacks,
     onMetadata: (payload) => {
       metadata = payload
       callbacks.onMetadata?.(payload)
+    },
+    onDone: (payload) => {
+      completed = true
+      callbacks.onDone?.(payload)
     },
     onError: (payload) => {
       const error = new Error(payload?.message || 'AI stream failed.')
@@ -208,5 +208,10 @@ export const aichatWithLlmStream = async (data, callbacks = {}) => {
       throw error
     }
   })
+  if (!completed && !metadata) throw new Error('AI stream ended before the answer was complete.')
   return metadata
 }
+
+export const chatWithLlmStream = (data, callbacks) => streamAiChat('/chat/stream', data, callbacks)
+
+export const aichatWithLlmStream = (data, callbacks) => streamAiChat('/aichat/stream', data, callbacks)
