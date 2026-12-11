@@ -13,6 +13,17 @@
       <div class="footer-content">
         <p>{{ $t('footer.copyright') }}</p>
         <p>{{ $t('footer.description') }}</p>
+        <p v-if="route.name === 'Home'" class="beian-row">
+          <a
+            class="beian-link"
+            href="https://beian.miit.gov.cn/#/Integrated/recordQuery"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img class="beian-icon" src="/ghs.png" alt="" />
+            <span>粤ICP备20040757号</span>
+          </a>
+        </p>
       </div>
     </footer>
   </div>
@@ -20,9 +31,12 @@
 
 <script setup>
 import { onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
 import Navigation from './components/Navigation.vue'
 import LanguageSelector from './components/LanguageSelector.vue'
 import { startTimers, stopTimers, getUser } from './utils/auth'
+
+const route = useRoute()
 
 // 组件挂载时启动自动登出监控
 onMounted(() => {
@@ -55,7 +69,6 @@ onBeforeUnmount(() => {
   color: white;
   padding: 30px 20px;
   text-align: center;
-  margin-top: 60px;
 }
 
 .footer-content p {
@@ -70,6 +83,31 @@ onBeforeUnmount(() => {
 .footer-content p:last-child {
   font-size: 14px;
   opacity: 0.9;
+}
+
+.beian-row {
+  margin-top: 14px;
+}
+
+.beian-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  font-size: 13px;
+  opacity: 0.85;
+  text-decoration: none;
+}
+
+.beian-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.beian-link:hover {
+  opacity: 1;
+  text-decoration: underline;
 }
 
 /* 页面切换动画 */
