@@ -192,12 +192,12 @@
                   <el-icon><Paperclip /></el-icon>{{ file.name }}
                 </li>
               </ul>
-              <div v-if="message.run?.artifacts?.length && message.id !== researchStreamingId" class="research-artifacts">
-                <button v-for="(name, artifactIndex) in message.run.artifacts" :key="artifactIndex" type="button"
-                        class="research-artifact" :aria-label="$t('research.downloadArtifact', { name })"
-                        @click="downloadResearchArtifact(message.run.id, artifactIndex, name)">
+              <div v-if="message.artifacts?.length && message.id !== researchStreamingId" class="research-artifacts">
+                <button v-for="(file, index) in message.artifacts" :key="index" type="button"
+                        class="research-artifact" :aria-label="$t('research.downloadArtifact', { name: file.name })"
+                        @click="downloadResearchArtifact(message.run.id, file)">
                   <el-icon class="research-file-icon"><Document /></el-icon>
-                  <span>{{ name }}</span>
+                  <span>{{ file.name }}</span>
                   <el-icon class="research-download-icon"><Download /></el-icon>
                 </button>
               </div>
@@ -311,6 +311,7 @@ import { useI18n } from 'vue-i18n'
 import aiAvatarUrl from '@/assets/icon/ai-avatar.png'
 import AiAnswerGraph from './AiAnswerGraph.vue'
 import ResearchRunStatus from './ResearchRunStatus.vue'
+import { extractResearchTextFiles } from '@/utils/researchTextFiles'
 import { useResearchChat } from '@/composables/useResearchChat'
 import {
   chatWithLlm,
@@ -399,10 +400,24 @@ const currentOpening = computed(() => isResearch.value ? researchOpening.value :
 const currentError = computed(() => isResearch.value
   ? researchError.value || researchAgentsError.value
   : errorMessage.value)
-const researchMessages = computed(() => researchTurns.value.flatMap(({ input, run, attachments, createdAt }) => [
-  { id: `${run.id}-user`, type: 'user', html: renderRichMessage(input), attachments, time: displayTime(createdAt) },
-  { id: run.id, type: 'bot', html: renderRichMessage(run.reply), run, createdAt, time: displayTime(run.updatedAt) }
-]))
+const researchMessages = computed(() => researchTurns.value.flatMap(({ input, run, attachments, createdAt }) => {
+  const reply = run.state === 'completed'
+    ? extractResearchTextFiles(run.reply || '')
+    : { text: run.reply, files: [] }
+  const artifacts = (run.artifacts || []).map((name, index) => ({ name, index }))
+  return [
+    { id: `${run.id}-user`, type: 'user', html: renderRichMessage(input), attachments, time: displayTime(createdAt) },
+    {
+      id: run.id,
+      type: 'bot',
+      html: renderRichMessage(reply.text),
+      artifacts: [...artifacts, ...reply.files],
+      run,
+      createdAt,
+      time: displayTime(run.updatedAt)
+    }
+  ]
+}))
 const researchStreamingId = computed(() => researchCatchingUp.value ? researchLatestRun.value?.id : undefined)
 const researchStreamingHtml = computed(() => renderRichMessage(researchVisibleReply.value))
 const currentMessages = computed(() => isResearch.value ? researchMessages.value : chatHistory[mode.value])
@@ -431,10 +446,12 @@ const submitCurrent = (event) => {
   if (event.isComposing) return
   return isResearch.value ? research.send() : sendMessage()
 }
-const downloadResearchArtifact = async (id, index, name) => {
+const downloadResearchArtifact = async (id, { index, name, text }) => {
   try {
-    const response = await downloadAiExport(`/ai/research/runs/${id}/artifacts/${index}`)
-    const url = URL.createObjectURL(response.data)
+    const blob = text == null
+      ? (await downloadAiExport(`/ai/research/runs/${id}/artifacts/${index}`)).data
+      : new Blob([text], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
     link.download = name
