@@ -6,6 +6,11 @@
         {{$t('home.features.aiTitle')}}
       </h2>
       <div class="mode-selector">
+        <button type="button" class="mode-btn" :class="{ active: mode === 'research' }"
+                :aria-pressed="mode === 'research'" @click="mode = 'research'">
+          <el-icon><Connection /></el-icon>
+          {{ $t('research.mode') }}
+        </button>
         <button 
           class="mode-btn" 
           :class="{ active: mode === 'academic' }"
@@ -32,14 +37,15 @@
           <button
             type="button"
             class="history-new-btn"
-            :disabled="conversationLoading || isLoading"
-            @click="startNewConversation(mode)"
+            :disabled="isResearch ? researchSubmitting : conversationLoading || isLoading"
+            @click="isResearch ? research.start() : startNewConversation(mode)"
           >
             <el-icon><Plus /></el-icon>
             新对话
           </button>
         </div>
-        <div v-if="conversationLoading" class="history-state">加载中...</div>
+        <div v-if="isResearch ? researchListing && !researchHistory.length : conversationLoading"
+             class="history-state">加载中...</div>
         <div v-else-if="currentConversations.length === 0" class="history-state">暂无历史对话</div>
         <div v-else class="history-list">
           <div
@@ -48,8 +54,8 @@
             class="history-item"
             :class="{ active: conversation.id === currentSessionId }"
             tabindex="0"
-            @click="selectConversation(conversation)"
-            @keyup.enter="selectConversation(conversation)"
+            @click="isResearch ? openResearchConversation(conversation) : selectConversation(conversation)"
+            @keyup.enter="isResearch ? openResearchConversation(conversation) : selectConversation(conversation)"
           >
             <div class="history-item-main">
               <div
@@ -86,11 +92,13 @@
               <template v-else>
                 <span class="history-title">{{ conversation.title || '新对话' }}</span>
                 <span class="history-meta">
-                  {{ formatConversationTime(conversation.updatedAt) }} · {{ conversation.messageCount || 0 }} 条
+                  {{ formatConversationTime(conversation.updatedAt) }}<template v-if="!isResearch">
+                    · {{ conversation.messageCount || 0 }} 条
+                  </template>
                 </span>
               </template>
             </div>
-            <div v-if="renamingConversationId !== conversation.id" class="history-actions">
+            <div v-if="!isResearch && renamingConversationId !== conversation.id" class="history-actions">
               <button
                 type="button"
                 class="history-icon-btn"
@@ -115,17 +123,18 @@
             v-if="hasMoreConversations"
             type="button"
             class="history-more-btn"
-            :disabled="conversationLoadingMore"
-            @click="loadMoreConversations"
+            :disabled="isResearch ? researchListing : conversationLoadingMore"
+            @click="isResearch ? research.loadMore() : loadMoreConversations()"
           >
-            {{ conversationLoadingMore ? '加载中...' : '加载更多' }}
+            {{ (isResearch ? researchListing : conversationLoadingMore) ? '加载中...' : '加载更多' }}
           </button>
         </div>
       </aside>
 
       <section class="qa-main">
         <div class="mode-description">
-          <p v-if="mode === 'academic'">
+          <p v-if="isResearch">{{ $t('research.description') }}</p>
+          <p v-else-if="mode === 'academic'">
             <strong> {{$t('model.academicMode')}}:</strong>{{ $t('model.academicModeDesc') }}
           </p>
           <p v-else>
@@ -133,18 +142,22 @@
           </p>
         </div>
 
-        <div v-if="errorMessage" class="error-banner">
+        <div v-if="currentError" class="error-banner" role="alert">
           <el-icon><WarningFilled /></el-icon>
-          <span>{{ errorMessage }}</span>
+          <span>{{ currentError }}</span>
         </div>
 
     <div class="chat-area">
       <div class="messages" ref="messagesWrapper">
-        <div v-if="!isConversationOpening && currentMessages.length === 0" class="welcome-message">
+        <button v-if="isResearch && researchOlder" type="button" class="history-more-btn"
+                :disabled="researchLoadingOlder" @click="research.loadOlder()">
+          {{ $t('research.olderMessages') }}
+        </button>
+        <div v-if="!currentOpening && currentMessages.length === 0" class="welcome-message">
           <h3>
             <el-icon v-if="mode === 'academic'"><UserFilled /></el-icon>
             <el-icon v-else><ChatDotSquare /></el-icon>
-            {{ mode === 'academic' ? $t('model.welcome') : $t('model.generalWelcome') }}
+            {{ $t(isResearch ? 'research.welcome' : mode === 'academic' ? 'model.welcome' : 'model.generalWelcome') }}
           </h3>
           <p>{{$t('model.placeholder')}}</p>
         </div>
@@ -170,7 +183,24 @@
               </div>
             </div>
             <div class="message-text">
-              <div v-html="renderRichMessage(message.text)"></div>
+              <ResearchRunStatus v-if="message.run" :run="message.run" :created-at="message.createdAt"
+                                 :streaming="message.id === researchStreamingId" />
+              <div v-html="message.id && message.id === researchStreamingId
+                ? researchStreamingHtml : message.html ?? renderRichMessage(message.text)"></div>
+              <ul v-if="message.attachments?.length" class="research-attachment-list">
+                <li v-for="file in message.attachments" :key="file.position">
+                  <el-icon><Paperclip /></el-icon>{{ file.name }}
+                </li>
+              </ul>
+              <div v-if="message.run?.artifacts?.length && message.id !== researchStreamingId" class="research-artifacts">
+                <button v-for="(name, artifactIndex) in message.run.artifacts" :key="artifactIndex" type="button"
+                        class="research-artifact" :aria-label="$t('research.downloadArtifact', { name })"
+                        @click="downloadResearchArtifact(message.run.id, artifactIndex, name)">
+                  <el-icon class="research-file-icon"><Document /></el-icon>
+                  <span>{{ name }}</span>
+                  <el-icon class="research-download-icon"><Download /></el-icon>
+                </button>
+              </div>
               <AiAnswerGraph v-if="message.graph?.nodes?.length" :graph="message.graph" />
               <div v-if="mode === 'academic' && message.csvExportId && !expiredCsvExportIds.has(message.csvExportId)"
                    class="result-actions">
@@ -180,26 +210,79 @@
                 </button>
               </div>
             </div>
-            <div class="message-time">{{ message.time }}</div>
+            <div class="message-time" :class="{ 'research-message-footer': message.run }">
+              <el-popover v-if="message.run?.usage && message.id !== researchStreamingId"
+                          trigger="click" placement="top-start" :width="220">
+                <template #reference>
+                  <button type="button" class="research-usage">
+                    {{ formatResearchUsage(message.run.usage) }}
+                  </button>
+                </template>
+                <dl class="research-usage-details">
+                  <div v-if="message.run.usage.input != null">
+                    <dt>{{ $t('research.inputTokens') }}</dt>
+                    <dd>{{ formatTokens(message.run.usage.input) }}</dd>
+                  </div>
+                  <div v-if="message.run.usage.output != null">
+                    <dt>{{ $t('research.outputTokens') }}</dt>
+                    <dd>{{ formatTokens(message.run.usage.output) }}</dd>
+                  </div>
+                </dl>
+              </el-popover>
+              {{ message.time }}
+            </div>
           </div>
         </div>
       </div>
-      <div class="input-area">
+      <div v-if="isResearch && researchFiles.length" class="research-files">
+        <span v-for="(file, index) in researchFiles" :key="index" class="research-file">
+          <el-icon><Paperclip /></el-icon>
+          <span :title="file.name">{{ file.name }}</span>
+          <button type="button" :aria-label="$t('research.removeFile', { name: file.name })"
+                  :disabled="researchSubmitting" @click="removeResearchFile(index)">
+            <el-icon><Close /></el-icon>
+          </button>
+        </span>
+      </div>
+      <div class="input-area" :class="{ 'research-input-area': isResearch }">
         <input 
-          v-model="inputText"
+          v-model="currentInput"
+          :maxlength="isResearch ? 60000 : undefined"
           type="text" 
           :placeholder="$t('model.placeholder')"
-          @keyup.enter="sendMessage"
+          @keyup.enter="submitCurrent"
           class="qa-input"
           />
-        <button @click="sendMessage" class="send-btn" :disabled="!inputText.trim() || isLoading || isConversationOpening">
+        <div v-if="isResearch" class="research-controls">
+          <input ref="researchFileInput" type="file" multiple hidden @change="addResearchFiles">
+          <button type="button" class="research-upload" :title="$t('research.fileLimit')"
+                  :disabled="researchSubmitting || researchOpening || researchBusy || researchFiles.length >= 4"
+                  @click="researchFileInput?.click()">
+            <el-icon><Paperclip /></el-icon>{{ $t('research.addFile') }}
+          </button>
+          <el-select :model-value="researchAgent" :aria-label="$t('research.agent')"
+                     :disabled="researchSubmitting || researchOpening"
+                     :placeholder="$t('research.agent')" class="research-agent-select" placement="top"
+                     :loading="researchAgentsLoading" :loading-text="$t('research.loadingAgents')"
+                     :no-data-text="researchAgentsError || $t('research.noAgents')"
+                     @visible-change="(visible) => visible && research.refreshAgents()"
+                     @change="research.selectAgent">
+            <el-option v-if="researchId && researchAgent && !researchAgentAvailable"
+                       :value="researchAgent" :label="researchAgent"
+                       :title="$t('research.unavailableAgent')" disabled />
+            <el-option v-for="item in researchAgents" :key="item.id" :value="item.id" :label="item.name" />
+          </el-select>
+        </div>
+        <button type="button" @click="submitCurrent" class="send-btn"
+                :disabled="!currentInput.trim() || currentOpening || (isResearch
+                  ? !researchAgentAvailable || researchSubmitting || researchBusy : isLoading)">
           <el-icon><Promotion /></el-icon>
           {{$t('model.send')}}
         </button>
       </div>
     </div>
 
-    <div class="quick-questions">
+    <div v-if="!isResearch" class="quick-questions">
       <h4>
         <el-icon><Opportunity /></el-icon>
         {{$t('model.quickQuestions')}}
@@ -227,6 +310,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import aiAvatarUrl from '@/assets/icon/ai-avatar.png'
 import AiAnswerGraph from './AiAnswerGraph.vue'
+import ResearchRunStatus from './ResearchRunStatus.vue'
+import { useResearchChat } from '@/composables/useResearchChat'
 import {
   chatWithLlm,
   chatWithLlmStream,
@@ -239,11 +324,12 @@ import {
   updateAiConversation,
   deleteAiConversation
 } from '@/api/llm'
-import { ChatDotRound, Reading, ChatLineRound, UserFilled, ChatDotSquare, User, Promotion, Opportunity, WarningFilled, Plus, Delete, Edit, Check, Close } from '@element-plus/icons-vue'
+import { ChatDotRound, Reading, ChatLineRound, UserFilled, ChatDotSquare, User, Promotion, Opportunity, WarningFilled, Plus, Delete, Edit, Check, Close, Connection, Document, Download, Paperclip } from '@element-plus/icons-vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
-const mode = ref('academic')
+const mode = ref(sessionStorage.getItem('tcmseek-model-mode') === 'research' ? 'research' : 'academic')
+const isResearch = computed(() => mode.value === 'research')
 const CONVERSATION_PAGE_SIZE = 30
 const inputText = ref('')
 const generalSessionId = ref(`general-${Date.now()}`)
@@ -268,11 +354,7 @@ const conversationTotals = reactive({
   academic: 0,
   general: 0
 })
-const currentMessages = computed(() => chatHistory[mode.value])
-const currentConversations = computed(() => conversations[mode.value])
-const currentSessionId = computed(() => (mode.value === 'academic' ? academicSessionId.value : generalSessionId.value))
 const currentConversationTotal = computed(() => conversationTotals[mode.value] || 0)
-const hasMoreConversations = computed(() => currentConversations.value.length < currentConversationTotal.value)
 const STREAM_RENDER_INTERVAL_MS = 35
 const STREAM_MIN_CHARS_PER_TICK = 2
 const STREAM_MAX_CHARS_PER_TICK = 48
@@ -291,8 +373,86 @@ const expiredCsvExportIds = reactive(new Set())
 let streamScrollTimer = null
 let activeChatRequest = null
 
+const research = useResearchChat(isResearch, t, (force) => {
+  const container = messagesWrapper.value
+  if (container && (force || container.scrollHeight - container.scrollTop - container.clientHeight < 80)) {
+    scrollMessagesToBottom()
+  }
+})
+const {
+  agents: researchAgents, agent: researchAgent, id: researchId, history: researchHistory,
+  agentsLoading: researchAgentsLoading, agentsError: researchAgentsError, agentAvailable: researchAgentAvailable,
+  turns: researchTurns, files: researchFiles, input: researchInput, error: researchError,
+  listing: researchListing, opening: researchOpening, submitting: researchSubmitting, busy: researchBusy,
+  hasMore: researchHasMore, older: researchOlder, loadingOlder: researchLoadingOlder,
+  visibleReply: researchVisibleReply, catchingUp: researchCatchingUp, latestRun: researchLatestRun
+} = research
+const researchFileInput = ref(null)
+const currentInput = computed({
+  get: () => isResearch.value ? researchInput.value : inputText.value,
+  set: (value) => {
+    if (isResearch.value) researchInput.value = value
+    else inputText.value = value
+  }
+})
+const currentOpening = computed(() => isResearch.value ? researchOpening.value : isConversationOpening.value)
+const currentError = computed(() => isResearch.value
+  ? researchError.value || researchAgentsError.value
+  : errorMessage.value)
+const researchMessages = computed(() => researchTurns.value.flatMap(({ input, run, attachments, createdAt }) => [
+  { id: `${run.id}-user`, type: 'user', html: renderRichMessage(input), attachments, time: displayTime(createdAt) },
+  { id: run.id, type: 'bot', html: renderRichMessage(run.reply), run, createdAt, time: displayTime(run.updatedAt) }
+]))
+const researchStreamingId = computed(() => researchCatchingUp.value ? researchLatestRun.value?.id : undefined)
+const researchStreamingHtml = computed(() => renderRichMessage(researchVisibleReply.value))
+const currentMessages = computed(() => isResearch.value ? researchMessages.value : chatHistory[mode.value])
+const currentConversations = computed(() => isResearch.value ? researchHistory.value : conversations[mode.value])
+const currentSessionId = computed(() => isResearch.value ? researchId.value : sessionIdForMode(mode.value))
+const hasMoreConversations = computed(() => isResearch.value ? researchHasMore.value
+  : currentConversations.value.length < currentConversationTotal.value)
+
+const displayTime = (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+const openResearchConversation = (conversation) => {
+  if (!researchSubmitting.value && conversation.id !== researchId.value) void research.select(conversation.id)
+}
+const addResearchFiles = (event) => {
+  research.addFiles(event.target.files)
+  event.target.value = ''
+}
+const removeResearchFile = (index) => {
+  researchFiles.value = researchFiles.value.filter((_, position) => position !== index)
+}
+const tokenFormatter = computed(() => new Intl.NumberFormat(locale.value))
+const formatTokens = (count) => tokenFormatter.value.format(count)
+const formatResearchUsage = ({ input, output }) => input == null || output == null
+  ? t('research.usage')
+  : t('research.tokenUsage', { count: formatTokens(input + output) })
+const submitCurrent = (event) => {
+  if (event.isComposing) return
+  return isResearch.value ? research.send() : sendMessage()
+}
+const downloadResearchArtifact = async (id, index, name) => {
+  try {
+    const response = await downloadAiExport(`/ai/research/runs/${id}/artifacts/${index}`)
+    const url = URL.createObjectURL(response.data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = name
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  } catch {
+    ElMessage.error(t('research.downloadFailed'))
+  }
+}
+
 watch(mode, async (newMode) => {
   errorMessage.value = ''
+  if (newMode === 'research') {
+    sessionStorage.setItem('tcmseek-model-mode', 'research')
+    scrollMessagesToBottom()
+    return
+  }
+  sessionStorage.removeItem('tcmseek-model-mode')
   await loadConversations(newMode)
   if (currentMessages.value.length) {
     scrollMessagesToBottom()
@@ -925,7 +1085,7 @@ const downloadCsv = async (exportId) => {
 }
 
 onMounted(() => {
-  loadConversations(mode.value, true)
+  if (!isResearch.value) loadConversations(mode.value, true)
 })
 
 onBeforeUnmount(() => {
@@ -1250,6 +1410,7 @@ const sendMessage = async () => {
 
 .mode-selector {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -1550,6 +1711,158 @@ const sendMessage = async () => {
 .result-actions {
   display: flex;
   margin-top: 12px;
+}
+
+.research-input-area {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.research-input-area .qa-input {
+  min-width: min(100%, 12rem);
+}
+
+.research-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.research-agent-select {
+  width: 135px;
+}
+
+.research-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  color: #1a5f4a;
+  background: #f0f9f5;
+  border: 1px solid #dbe7e1;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.research-upload:disabled,
+.research-file button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.research-files,
+.research-attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 15px 0;
+}
+
+.research-attachment-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+.research-file,
+.research-attachment-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f0f9f5;
+  color: #1a5f4a;
+  font-size: 13px;
+}
+
+.research-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.research-file button {
+  display: inline-flex;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.research-artifacts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.research-artifact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dce8e2;
+  border-radius: 8px;
+  background: #f7faf8;
+  color: #1a5f4a;
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.research-artifact:hover,
+.research-usage:hover {
+  background: #eaf4ee;
+}
+
+.research-file-icon,
+.research-download-icon {
+  flex: none;
+}
+
+.research-download-icon {
+  margin-inline-start: auto;
+}
+
+.research-message-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.research-usage {
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 5px;
+  color: #536a61;
+  background: #f0f6f2;
+  font: inherit;
+  cursor: pointer;
+}
+
+.research-usage-details {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.research-usage-details div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.research-usage-details dd {
+  margin: 0;
 }
 
 .qa-input {

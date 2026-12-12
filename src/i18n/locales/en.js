@@ -188,6 +188,43 @@ export default {
     }
   },
   
+  research: {
+    mode: 'Research',
+    description: 'Choose an agent for multi-turn research, attach files and follow its progress.',
+    welcome: 'Start a research conversation',
+    agent: 'Agent',
+    loadingAgents: 'Loading agents…',
+    noAgents: 'This project has no published agents.',
+    agentsFailed: 'Could not load agents. Reopen the dropdown to try again.',
+    unavailableAgent: 'The agent for this conversation is unavailable.',
+    addFile: 'Attach files',
+    removeFile: 'Remove {name}',
+    fileLimit: 'Attach up to 4 files per turn, with a limit of 2 MiB per file.',
+    fileNameLimit: 'File names must be 128 characters or fewer.',
+    requestFailed: 'The research request failed. Please try again.',
+    olderMessages: 'Load earlier messages',
+    elapsed: '{seconds} s elapsed',
+    usage: 'Turn usage',
+    tokenUsage: '{count} tok used',
+    inputTokens: 'Input tokens',
+    outputTokens: 'Output tokens',
+    downloadArtifact: 'Download {name}',
+    agentFailed: 'The ComAI agent failed to complete this turn. Please try again.',
+    runFailed: 'This run could not finish. Please try again.',
+    downloadFailed: 'The research artifact could not be downloaded.',
+    activityType: { plan: 'Analysis plan', tool: 'Tool', workflow: 'Workflow' },
+    stage: { respond: 'Preparing an answer', started: 'Started', completed: 'Completed', failed: 'Failed', running: 'In progress' },
+    state: {
+      submitting: 'Submitting',
+      queued: 'Queued',
+      in_progress: 'Running',
+      waiting_approval: 'Awaiting platform approval',
+      completed: 'Completed',
+      cancelled: 'Cancelled',
+      failed: 'Failed',
+      incomplete: 'Incomplete'
+    }
+  },
   model: {
     academicModeDesc: 'Academic mode uses Neo4j knowledge graph + DeepSeek to give traceable professional answers with multi-turn context.',
     generalModeDesc: 'General mode is suitable for general users, providing easy-to-understand knowledge popularization.',

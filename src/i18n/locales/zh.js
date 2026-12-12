@@ -185,6 +185,43 @@ export default {
     }
   },
   
+  research: {
+    mode: '科研模式',
+    description: '选择智能体进行多轮科研问答，支持上传附件和查看运行进度。',
+    welcome: '开始一段科研对话',
+    agent: '智能体',
+    loadingAgents: '正在加载智能体…',
+    noAgents: '当前项目没有已发布的智能体。',
+    agentsFailed: '智能体列表加载失败，请重新打开下拉框重试。',
+    unavailableAgent: '该对话绑定的智能体当前不可用。',
+    addFile: '添加文件',
+    removeFile: '移除 {name}',
+    fileLimit: '每轮最多添加 4 个文件，单个文件最多 2 MiB。',
+    fileNameLimit: '文件名最多 128 个字符。',
+    requestFailed: '科研请求未成功，请稍后重试。',
+    olderMessages: '加载更早的消息',
+    elapsed: '用时 {seconds} 秒',
+    usage: '本轮用量',
+    tokenUsage: '用量 {count} tok',
+    inputTokens: '输入 Token',
+    outputTokens: '输出 Token',
+    downloadArtifact: '下载 {name}',
+    agentFailed: 'ComAI 智能体执行失败，请稍后再试。',
+    runFailed: '本轮运行未能完成，请稍后再试。',
+    downloadFailed: '暂时无法下载科研产物。',
+    activityType: { plan: '分析计划', tool: '工具', workflow: '工作流' },
+    stage: { respond: '生成回答', started: '已开始', completed: '已完成', failed: '失败', running: '进行中' },
+    state: {
+      submitting: '正在提交',
+      queued: '排队中',
+      in_progress: '运行中',
+      waiting_approval: '待平台审批',
+      completed: '已完成',
+      cancelled: '已取消',
+      failed: '运行失败',
+      incomplete: '未完成'
+    }
+  },
   model: {
     academicModeDesc: '学术模式基于 Neo4j 知识图谱 + DeepSeek，提供可追溯的专业回答，支持多轮对话',
     generalModeDesc: '通用模式适合普通用户，提供通俗易懂的知识普及',
