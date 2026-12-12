@@ -215,3 +215,25 @@ const streamAiChat = async (path, data, callbacks = {}) => {
 export const chatWithLlmStream = (data, callbacks) => streamAiChat('/chat/stream', data, callbacks)
 
 export const aichatWithLlmStream = (data, callbacks) => streamAiChat('/aichat/stream', data, callbacks)
+
+export const getResearchAgents = () => aiRequest.get('/research/agents')
+
+export const listResearchConversations = (offset) =>
+  aiRequest.get('/research/conversations', { params: { offset } })
+
+export const getResearchHistory = (id, offset = 0) =>
+  aiRequest.get(`/research/conversations/${id}`, { params: { offset } })
+
+export const submitResearchTurn = (data) => aiRequest.post('/research/runs', data, { timeout: 60000 })
+
+export const getResearchRun = (id, signal) =>
+  aiRequest.get(`/research/runs/${id}`, { signal })
+
+export const streamResearchRun = async (id, { signal, onRun }) => {
+  const response = await fetch(`/api/ai/research/runs/${id}/events`, {
+    headers: { Accept: 'text/event-stream', ...authHeaders() },
+    signal
+  })
+  if (!response.ok) throw new Error(`Research stream returned ${response.status}`)
+  await readSseStream(response, { onRun })
+}
