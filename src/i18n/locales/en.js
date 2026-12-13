@@ -65,6 +65,7 @@ export default {
   },
 
   nav: {
+    menu: 'Navigation menu',
     home: 'Home',
     model: 'AI Model',
     structure: 'Structure Search',

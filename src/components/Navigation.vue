@@ -2,17 +2,31 @@
   <nav class="navbar">
     <div class="nav-container">
       <div class="nav-brand">
-        <router-link to="/">
+        <router-link to="/" @click="mobileMenuOpen = false">
           <h1 class="logo">TCMSeek</h1>
           <p class="subtitle">{{ $t('home.hero.subtitle') }}</p>
         </router-link>
       </div>
-      <ul class="nav-menu">
+      <button
+        ref="mobileMenuToggle"
+        type="button"
+        class="mobile-menu-toggle"
+        :aria-label="$t('nav.menu')"
+        :aria-expanded="mobileMenuOpen"
+        aria-controls="site-nav-menu"
+        @click="mobileMenuOpen = !mobileMenuOpen"
+        @keydown.esc="closeMobileMenu"
+      >
+        <el-icon aria-hidden="true"><Close v-if="mobileMenuOpen" /><Operation v-else /></el-icon>
+      </button>
+      <ul id="site-nav-menu" class="nav-menu" :class="{ 'mobile-menu-open': mobileMenuOpen }"
+          @keydown.esc="closeMobileMenu">
         <li v-for="item in navItems" :key="item.path" class="nav-item">
           <router-link 
             :to="item.path" 
             class="nav-link"
             :class="{ active: isActive(item.path) }"
+            @click="mobileMenuOpen = false"
           >
             {{ item.name }}
           </router-link>
@@ -75,7 +89,7 @@
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-          <router-link v-else to="/login" class="nav-link login-btn">
+          <router-link v-else to="/login" class="nav-link login-btn" @click="mobileMenuOpen = false">
             <el-icon><UserFilled /></el-icon>
             <span>{{ $t('nav.login') }}</span>
           </router-link>
@@ -106,10 +120,18 @@ import { computed, ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Position, Avatar, User, SwitchButton, UserFilled, DataAnalysis, Connection, Aim, List } from '@element-plus/icons-vue'
+import { Position, Avatar, User, SwitchButton, UserFilled, DataAnalysis, Connection, Aim, List, Close, Operation } from '@element-plus/icons-vue'
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const mobileMenuOpen = ref(false)
+const mobileMenuToggle = ref(null)
+const closeMobileMenu = (event) => {
+  if (!mobileMenuOpen.value || !mobileMenuToggle.value?.getClientRects().length) return
+  event.stopPropagation()
+  mobileMenuOpen.value = false
+  mobileMenuToggle.value.focus()
+}
 const currentLanguage = ref(localStorage.getItem('tcmseek-language') || 'bilingual')
 // 用户登录状态
 const isLoggedIn = ref(false)
@@ -219,6 +241,9 @@ onMounted(() => {
 })
 // 监听路由变化，自动刷新登录状态
 // 当用户登录成功后跳转页面时，导航栏会自动更新
+watch(() => route.fullPath, () => {
+  mobileMenuOpen.value = false
+})
 watch(() => route.path, () => {
   checkLoginStatus()
 }, { immediate: false })
@@ -355,20 +380,61 @@ watch(() => route.path, () => {
   color: white;
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
+.mobile-menu-toggle {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .nav-container {
-    flex-direction: column;
-    height: auto;
-    padding: 15px 20px;
+    gap: 12px;
+    padding: 0 16px;
+  }
+  .nav-brand {
+    min-width: 0;
+  }
+  .nav-brand .subtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mobile-menu-toggle {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    height: 44px;
+    border: 1px solid #dbe7e1;
+    border-radius: 8px;
+    background: #f0f9f5;
+    color: #1a5f4a;
+    font-size: 22px;
+    cursor: pointer;
   }
   .nav-menu {
-    width: 100%;
-    justify-content: space-around;
-    margin-top: 15px;
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 16px 12px;
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: white;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+  }
+  .nav-menu.mobile-menu-open {
+    display: flex;
+  }
+  .nav-menu :deep(.el-dropdown) {
+    display: flex;
   }
   .nav-link {
-    padding: 10px 15px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
     font-size: 14px;
+    overflow-wrap: anywhere;
   }
 }
 </style>

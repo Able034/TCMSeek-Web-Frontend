@@ -31,9 +31,14 @@
     </div>
 
     <div class="qa-workspace">
-      <aside class="history-panel">
+      <aside class="history-panel" :class="{ 'history-open': mobileHistoryOpen }">
         <div class="history-header">
           <h3>历史对话</h3>
+          <button type="button" class="mobile-history-toggle" :aria-expanded="mobileHistoryOpen"
+                  aria-controls="qa-history-content" @click="mobileHistoryOpen = !mobileHistoryOpen">
+            历史对话
+            <el-icon aria-hidden="true"><ArrowUp v-if="mobileHistoryOpen" /><ArrowDown v-else /></el-icon>
+          </button>
           <button
             type="button"
             class="history-new-btn"
@@ -44,90 +49,92 @@
             新对话
           </button>
         </div>
-        <div v-if="isResearch ? researchListing && !researchHistory.length : conversationLoading"
-             class="history-state">加载中...</div>
-        <div v-else-if="currentConversations.length === 0" class="history-state">暂无历史对话</div>
-        <div v-else class="history-list">
-          <div
-            v-for="conversation in currentConversations"
-            :key="conversation.id"
-            class="history-item"
-            :class="{ active: conversation.id === currentSessionId }"
-            tabindex="0"
-            @click="isResearch ? openResearchConversation(conversation) : selectConversation(conversation)"
-            @keyup.enter="isResearch ? openResearchConversation(conversation) : selectConversation(conversation)"
-          >
-            <div class="history-item-main">
-              <div
-                v-if="renamingConversationId === conversation.id"
-                class="history-rename"
-                @click.stop
-              >
-                <input
-                  v-model="renamingTitle"
-                  class="history-rename-input"
-                  maxlength="80"
-                  @keyup.enter.stop="submitRenameConversation(conversation)"
-                  @keyup.esc.stop="cancelRenameConversation"
-                />
+        <div id="qa-history-content">
+          <div v-if="isResearch ? researchListing && !researchHistory.length : conversationLoading"
+               class="history-state">加载中...</div>
+          <div v-else-if="currentConversations.length === 0" class="history-state">暂无历史对话</div>
+          <div v-else class="history-list">
+            <div
+              v-for="conversation in currentConversations"
+              :key="conversation.id"
+              class="history-item"
+              :class="{ active: conversation.id === currentSessionId }"
+              tabindex="0"
+              @click="isResearch ? openResearchConversation(conversation) : selectConversation(conversation)"
+              @keyup.enter="isResearch ? openResearchConversation(conversation) : selectConversation(conversation)"
+            >
+              <div class="history-item-main">
+                <div
+                  v-if="renamingConversationId === conversation.id"
+                  class="history-rename"
+                  @click.stop
+                >
+                  <input
+                    v-model="renamingTitle"
+                    class="history-rename-input"
+                    maxlength="80"
+                    @keyup.enter.stop="submitRenameConversation(conversation)"
+                    @keyup.esc.stop="cancelRenameConversation"
+                  />
+                  <button
+                    type="button"
+                    class="history-icon-btn"
+                    title="保存"
+                    :disabled="isRenamingConversation"
+                    @click.stop="submitRenameConversation(conversation)"
+                  >
+                    <el-icon><Check /></el-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="history-icon-btn"
+                    title="取消"
+                    :disabled="isRenamingConversation"
+                    @click.stop="cancelRenameConversation"
+                  >
+                    <el-icon><Close /></el-icon>
+                  </button>
+                </div>
+                <template v-else>
+                  <span class="history-title">{{ conversation.title || '新对话' }}</span>
+                  <span class="history-meta">
+                    {{ formatConversationTime(conversation.updatedAt) }}<template v-if="!isResearch">
+                      · {{ conversation.messageCount || 0 }} 条
+                    </template>
+                  </span>
+                </template>
+              </div>
+              <div v-if="!isResearch && renamingConversationId !== conversation.id" class="history-actions">
                 <button
                   type="button"
                   class="history-icon-btn"
-                  title="保存"
-                  :disabled="isRenamingConversation"
-                  @click.stop="submitRenameConversation(conversation)"
+                  title="重命名"
+                  :disabled="isLoading"
+                  @click.stop="startRenameConversation(conversation)"
                 >
-                  <el-icon><Check /></el-icon>
+                  <el-icon><Edit /></el-icon>
                 </button>
                 <button
                   type="button"
-                  class="history-icon-btn"
-                  title="取消"
-                  :disabled="isRenamingConversation"
-                  @click.stop="cancelRenameConversation"
+                  class="history-icon-btn history-delete-btn"
+                  title="删除"
+                  :disabled="isLoading"
+                  @click.stop="removeConversation(conversation)"
                 >
-                  <el-icon><Close /></el-icon>
+                  <el-icon><Delete /></el-icon>
                 </button>
               </div>
-              <template v-else>
-                <span class="history-title">{{ conversation.title || '新对话' }}</span>
-                <span class="history-meta">
-                  {{ formatConversationTime(conversation.updatedAt) }}<template v-if="!isResearch">
-                    · {{ conversation.messageCount || 0 }} 条
-                  </template>
-                </span>
-              </template>
             </div>
-            <div v-if="!isResearch && renamingConversationId !== conversation.id" class="history-actions">
-              <button
-                type="button"
-                class="history-icon-btn"
-                title="重命名"
-                :disabled="isLoading"
-                @click.stop="startRenameConversation(conversation)"
-              >
-                <el-icon><Edit /></el-icon>
-              </button>
-              <button
-                type="button"
-                class="history-icon-btn history-delete-btn"
-                title="删除"
-                :disabled="isLoading"
-                @click.stop="removeConversation(conversation)"
-              >
-                <el-icon><Delete /></el-icon>
-              </button>
-            </div>
+            <button
+              v-if="hasMoreConversations"
+              type="button"
+              class="history-more-btn"
+              :disabled="isResearch ? researchListing : conversationLoadingMore"
+              @click="isResearch ? research.loadMore() : loadMoreConversations()"
+            >
+              {{ (isResearch ? researchListing : conversationLoadingMore) ? '加载中...' : '加载更多' }}
+            </button>
           </div>
-          <button
-            v-if="hasMoreConversations"
-            type="button"
-            class="history-more-btn"
-            :disabled="isResearch ? researchListing : conversationLoadingMore"
-            @click="isResearch ? research.loadMore() : loadMoreConversations()"
-          >
-            {{ (isResearch ? researchListing : conversationLoadingMore) ? '加载中...' : '加载更多' }}
-          </button>
         </div>
       </aside>
 
@@ -326,8 +333,10 @@ import {
   deleteAiConversation
 } from '@/api/llm'
 import { ChatDotRound, Reading, ChatLineRound, UserFilled, ChatDotSquare, User, Promotion, Opportunity, WarningFilled, Plus, Delete, Edit, Check, Close, Connection, Document, Download, Paperclip } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowUp } from '@element-plus/icons-vue'
 
 const { t, locale } = useI18n()
+const mobileHistoryOpen = ref(false)
 
 const mode = ref(sessionStorage.getItem('tcmseek-model-mode') === 'research' ? 'research' : 'academic')
 const isResearch = computed(() => mode.value === 'research')
@@ -1977,6 +1986,10 @@ const sendMessage = async () => {
   opacity: 0.65;
 }
 
+.mobile-history-toggle {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .qa-workspace {
     grid-template-columns: 1fr;
@@ -1989,6 +2002,103 @@ const sendMessage = async () => {
 
   .history-list {
     max-height: 220px;
+  }
+}
+
+@media (max-width: 768px) {
+  .qa-container {
+    padding: 12px;
+  }
+
+  .qa-header {
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+
+  .qa-header h2 {
+    font-size: 20px;
+  }
+
+  .qa-workspace,
+  .mode-selector {
+    gap: 8px;
+  }
+
+  .mode-btn {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .history-panel {
+    padding: 4px 8px;
+  }
+
+  .history-header {
+    margin-bottom: 0;
+  }
+
+  .history-header h3,
+  .history-panel:not(.history-open) #qa-history-content {
+    display: none;
+  }
+
+  .mobile-history-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: #1a5f4a;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .history-new-btn {
+    min-height: 44px;
+  }
+
+  #qa-history-content {
+    padding: 4px 0;
+  }
+
+  .mode-description {
+    margin-bottom: 10px;
+    padding: 10px;
+  }
+
+  .messages,
+  .input-area {
+    padding: 10px;
+  }
+
+  .qa-input {
+    min-width: 0;
+    padding: 10px;
+    font-size: 16px;
+  }
+
+  .research-input-area .qa-input {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .research-controls {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .research-agent-select {
+    max-width: 100%;
+  }
+
+  .send-btn {
+    padding: 10px 12px;
+    min-height: 44px;
+    white-space: nowrap;
   }
 }
 </style>

@@ -64,6 +64,7 @@ export default {
   },
 
   nav: {
+    menu: '导航菜单',
     home: '首页',
     model: '大模型',
     structure: '结构搜索',

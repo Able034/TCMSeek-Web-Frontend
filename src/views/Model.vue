@@ -123,6 +123,16 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
   box-sizing: border-box;
 }
 
+@media (max-width: 768px) {
+  .model-page {
+    padding: 12px 0 24px;
+  }
+
+  .container {
+    padding: 0 10px;
+  }
+}
+
 .page-header {
   text-align: center;
   margin-bottom: 50px;
