@@ -33,7 +33,7 @@
         </li>
         <li class="nav-item">
           <!-- 工具下拉框 -->
-          <el-dropdown command="tool" trigger="click">
+          <el-dropdown ref="toolsMenu" @visible-change="trackMenu('tools', $event)" command="tool" trigger="click" popper-class="site-dropdown">
             <span class="nav-link tool-menu">
               <el-icon><Tools /></el-icon>
               <span class="tool-text">{{ $t('nav.tool') }}</span>
@@ -42,7 +42,7 @@
               <el-dropdown-menu> 
                 <el-dropdown-item command="gotoMedicalCaseDB1"  @click="gotoMedicalCaseDB">
                   <img 
-                    src="/src/assets/icon/读取数据库.svg" 
+                    src="../assets/icon/读取数据库.svg"
                     style="width: 16px; height: 16px; margin-right: 8px; vertical-align: middle;"
                   >
                   {{ $t('nav.toolAction1') }}
@@ -65,7 +65,7 @@
         </li>
         <!-- 登录/用户菜单 -->
         <li class="nav-item">
-          <el-dropdown v-if="isLoggedIn" @command="handleUserCommand" trigger="click">
+          <el-dropdown ref="profileMenu" @visible-change="trackMenu('profile', $event)" v-if="isLoggedIn" @command="handleUserCommand" trigger="click" popper-class="site-dropdown">
             <span class="nav-link user-menu">
               <el-icon><Avatar /></el-icon>
               <span class="user-name">{{ currentUser.username || currentUser.account }}</span>
@@ -96,7 +96,7 @@
         </li>
         <!-- 语言切换按钮 -->
         <li class="nav-item">
-          <el-dropdown @command="handleLanguageChange" trigger="click">
+          <el-dropdown ref="languageMenu" @visible-change="trackMenu('language', $event)" @command="handleLanguageChange" trigger="click" popper-class="site-dropdown">
             <span class="nav-link language-selector">
               <el-icon><Position /></el-icon>
               <span class="language-text">{{ currentLanguageLabel }}</span>
@@ -116,7 +116,7 @@
   </nav>
 </template>
 <script setup>
-import { computed, ref, onMounted, watch } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -139,6 +139,7 @@ const currentUser = ref({})
 const navItems = computed(() => [
   { name: t('nav.home'), path: '/' },
   { name: t('nav.model'), path: '/model' },
+  { name: t('nav.agent'), path: '/agent' },
   { name: t('nav.structure'), path: '/structure' },
   { name: t('nav.knowledgeGraph'), path: '/knowledge-graph' },
   { name: t('nav.medicine'), path: '/medicine' },
@@ -235,8 +236,28 @@ const isActive = (path) => {
   }
   return route.path.startsWith(path)
 }
-// 组件挂载时检查登录状态
+// Escape can arrive during the enter transition, before focus reaches the dropdown.
+const toolsMenu = ref(null)
+const profileMenu = ref(null)
+const languageMenu = ref(null)
+const menus = { tools: toolsMenu, profile: profileMenu, language: languageMenu }
+let openMenu = ''
+function trackMenu(name, visible) {
+  if (visible) openMenu = name
+  else if (openMenu === name) openMenu = ''
+}
+function onMenuEscape(event) {
+  if (event.key !== 'Escape' || !openMenu) return
+  const menu = menus[openMenu]?.value
+  if (!menu) return
+  event.stopPropagation()
+  menu.handleClose()
+  menu.$el.querySelector('.nav-link')?.focus({ preventScroll: true })
+}
+onBeforeUnmount(() => document.removeEventListener('keydown', onMenuEscape, true))
+
 onMounted(() => {
+  document.addEventListener('keydown', onMenuEscape, true)
   checkLoginStatus()
 })
 // 监听路由变化，自动刷新登录状态
@@ -302,7 +323,7 @@ watch(() => route.path, () => {
   text-decoration: none;
   color: #333;
   border-radius: 8px;
-  transition: all 0.3s ease;
+  transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   font-weight: 500;
   font-size: 16px;
 }

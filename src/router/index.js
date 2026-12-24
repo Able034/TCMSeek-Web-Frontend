@@ -1,29 +1,29 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { useI18n } from 'vue-i18n'
 import Home from '../views/Home.vue'
-import Model from '../views/Model.vue'
-import Structure from '../views/Structure.vue'
-import Medicine from '../views/Medicine.vue'
-import HerbDetail from '../views/HerbDetail.vue'
-import PrescriptionDetail from '../views/PrescriptionDetail.vue'
-import CompoundDetail from '../views/CompoundDetail.vue'
-import GeneDetail from '../views/GeneDetail.vue'
-import DiseaseDetail from '../views/DiseaseDetail.vue'
-import MedicalCaseDetail from '../views/MedicalCaseDetail.vue'
-import SymptomDetail from '../views/SymptomDetail.vue'
-import PhenotypeDetail from '../views/PhenotypeDetail.vue'
-import PathwayDetail from '../views/PathwayDetail.vue'
-import SyndromeDetail from '../views/SyndromeDetail.vue'
-import WmSymptomDetail from '../views/WmSymptomDetail.vue'
-import Help from '../views/Help.vue'
-import Login from '../views/Login.vue'
-import Register from '../views/Register.vue'
-import MedicalCaseShow from '../views/tools/MedicalCaseShow.vue'
-import EnrichmentAnalysis from '../views/tools/EnrichmentAnalysis.vue'
-import PPIHubProteins from '../views/tools/PPIHubProteins.vue'
-import X2KAnalysis from '../views/tools/X2KAnalysis.vue'
-import TargetPrediction from '../views/tools/TargetPrediction.vue'
+const Model = () => import('../views/Model.vue')
+const Agent = () => import('../views/Agent.vue')
+const Structure = () => import('../views/Structure.vue')
+const Medicine = () => import('../views/Medicine.vue')
+const HerbDetail = () => import('../views/HerbDetail.vue')
+const PrescriptionDetail = () => import('../views/PrescriptionDetail.vue')
+const CompoundDetail = () => import('../views/CompoundDetail.vue')
+const GeneDetail = () => import('../views/GeneDetail.vue')
+const DiseaseDetail = () => import('../views/DiseaseDetail.vue')
+const MedicalCaseDetail = () => import('../views/MedicalCaseDetail.vue')
+const SymptomDetail = () => import('../views/SymptomDetail.vue')
+const PhenotypeDetail = () => import('../views/PhenotypeDetail.vue')
+const PathwayDetail = () => import('../views/PathwayDetail.vue')
+const SyndromeDetail = () => import('../views/SyndromeDetail.vue')
+const WmSymptomDetail = () => import('../views/WmSymptomDetail.vue')
+const Help = () => import('../views/Help.vue')
+const Login = () => import('../views/login.vue')
+const Register = () => import('../views/Register.vue')
+const MedicalCaseShow = () => import('../views/tools/MedicalCaseShow.vue')
+const EnrichmentAnalysis = () => import('../views/tools/EnrichmentAnalysis.vue')
+const PPIHubProteins = () => import('../views/tools/PPIHubProteins.vue')
+const X2KAnalysis = () => import('../views/tools/X2KAnalysis.vue')
+const TargetPrediction = () => import('../views/tools/TargetPrediction.vue')
 import i18n from '../i18n'
 
 const routes = [
@@ -40,6 +40,15 @@ const routes = [
     meta: {
       titleKey: 'routes.model',
       requiresAuth: true  // 需要登录验证
+    }
+  },
+  {
+    path: '/agent',
+    name: 'Agent',
+    component: Agent,
+    meta: {
+      titleKey: 'routes.agent',
+      requiresAuth: true
     }
   },
   {

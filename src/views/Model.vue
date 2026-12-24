@@ -286,4 +286,3 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
   line-height: 1.6;
 }
 </style>
-

@@ -1,16 +1,11 @@
 <template>
-  <div class="qa-container">
-    <div class="qa-header">
+  <div class="qa-container" :class="{ 'research-workspace': isResearch }">
+    <div v-if="!researchOnly" class="qa-header">
       <h2>
         <el-icon class="header-icon"><ChatDotRound /></el-icon>
-        {{$t('home.features.aiTitle')}}
+        {{ $t('home.features.aiTitle') }}
       </h2>
       <div class="mode-selector">
-        <button type="button" class="mode-btn" :class="{ active: mode === 'research' }"
-                :aria-pressed="mode === 'research'" @click="mode = 'research'">
-          <el-icon><Connection /></el-icon>
-          {{ $t('research.mode') }}
-        </button>
         <button 
           class="mode-btn" 
           :class="{ active: mode === 'academic' }"
@@ -33,29 +28,37 @@
     <div class="qa-workspace">
       <aside class="history-panel" :class="{ 'history-open': mobileHistoryOpen }">
         <div class="history-header">
-          <h3>历史对话</h3>
+          <h3>{{ $t('research.history') }}</h3>
           <button type="button" class="mobile-history-toggle" :aria-expanded="mobileHistoryOpen"
                   aria-controls="qa-history-content" @click="mobileHistoryOpen = !mobileHistoryOpen">
-            历史对话
+            {{ $t('research.history') }}
             <el-icon aria-hidden="true"><ArrowUp v-if="mobileHistoryOpen" /><ArrowDown v-else /></el-icon>
           </button>
           <button
             type="button"
             class="history-new-btn"
-            :disabled="isResearch ? researchSubmitting : conversationLoading || isLoading"
+            :disabled="isResearch ? researchOpening : conversationLoading || isLoading"
             @click="isResearch ? research.start() : startNewConversation(mode)"
           >
             <el-icon><Plus /></el-icon>
-            新对话
+            {{ $t('research.newConversation') }}
           </button>
         </div>
+        <label v-if="isResearch" class="history-search">
+          <el-icon aria-hidden="true"><Search /></el-icon>
+          <input v-model="researchSearch" type="search" :placeholder="$t('research.searchHistory')"
+                 :aria-label="$t('research.searchHistory')" />
+          <button v-if="researchSearch" type="button" :aria-label="$t('research.clearSearch')"
+                  @click="researchSearch = ''"><el-icon><Close /></el-icon></button>
+        </label>
         <div id="qa-history-content">
           <div v-if="isResearch ? researchListing && !researchHistory.length : conversationLoading"
                class="history-state">加载中...</div>
-          <div v-else-if="currentConversations.length === 0" class="history-state">暂无历史对话</div>
+          <div v-else-if="currentConversations.length === 0" class="history-state">{{ $t('research.emptyHistory') }}</div>
+          <div v-else-if="isResearch && !filteredResearchHistory.length" class="history-state">{{ $t('research.noSearchResults') }}</div>
           <div v-else class="history-list">
             <div
-              v-for="conversation in currentConversations"
+              v-for="conversation in (isResearch ? filteredResearchHistory : currentConversations)"
               :key="conversation.id"
               class="history-item"
               :class="{ active: conversation.id === currentSessionId }"
@@ -138,10 +141,9 @@
         </div>
       </aside>
 
-      <section class="qa-main">
-        <div class="mode-description">
-          <p v-if="isResearch">{{ $t('research.description') }}</p>
-          <p v-else-if="mode === 'academic'">
+      <section class="qa-main" @dragenter.prevent="onResearchDragEnter" @dragover.prevent @dragleave="onResearchDragLeave" @drop.prevent="onResearchDrop">
+        <div v-if="!isResearch" class="mode-description">
+          <p v-if="mode === 'academic'">
             <strong> {{$t('model.academicMode')}}:</strong>{{ $t('model.academicModeDesc') }}
           </p>
           <p v-else>
@@ -152,21 +154,35 @@
         <div v-if="currentError" class="error-banner" role="alert">
           <el-icon><WarningFilled /></el-icon>
           <span>{{ currentError }}</span>
+          <button v-if="isResearch && researchAgentsError" type="button" class="research-retry"
+                  :disabled="researchAgentsLoading" @click="research.refreshAgents()">
+            {{ researchAgentsLoading ? $t('research.retrying') : $t('research.retry') }}
+          </button>
+          <button v-else-if="isResearch && researchError && currentInput.trim()" type="button" class="research-retry"
+                  :disabled="researchOpening" @click="research.send()">
+            {{ $t('research.retry') }}
+          </button>
         </div>
 
     <div class="chat-area">
-      <div class="messages" ref="messagesWrapper">
+      <div class="messages" ref="messagesWrapper" :aria-busy="currentOpening" :class="{ switching: currentOpening }">
         <button v-if="isResearch && researchOlder" type="button" class="history-more-btn"
                 :disabled="researchLoadingOlder" @click="research.loadOlder()">
           {{ $t('research.olderMessages') }}
         </button>
-        <div v-if="!currentOpening && currentMessages.length === 0" class="welcome-message">
+        <div v-if="!currentOpening && currentMessages.length === 0 && !researchSubmitting" class="welcome-message">
           <h3>
             <el-icon v-if="mode === 'academic'"><UserFilled /></el-icon>
             <el-icon v-else><ChatDotSquare /></el-icon>
             {{ $t(isResearch ? 'research.welcome' : mode === 'academic' ? 'model.welcome' : 'model.generalWelcome') }}
           </h3>
-          <p>{{$t('model.placeholder')}}</p>
+          <p>{{ $t(isResearch ? 'research.welcomeHint' : 'model.placeholder') }}</p>
+          <div v-if="isResearch" class="research-prompts" :aria-label="$t('research.suggestions')">
+            <button v-for="prompt in researchPrompts" :key="prompt.text" type="button"
+                    :disabled="researchOpening" @click="currentInput = prompt.text">
+              <span>{{ prompt.label }}</span><strong>{{ prompt.text }}</strong>
+            </button>
+          </div>
         </div>
         <div 
           v-for="(message, index) in currentMessages" 
@@ -179,6 +195,10 @@
             <img v-else class="assistant-avatar-img" :src="aiAvatarUrl" alt="" aria-hidden="true">
           </div>
           <div class="message-content" :class="{ 'has-graph': message.graph?.nodes?.length }">
+            <ResearchRunStatus v-if="message.run"
+                               :run="message.run" :created-at="message.createdAt" :streaming="message.id === researchStreamingId"
+                               :cancelable="message.run.state === 'submitting' || message.run.state === 'queued' || message.run.state === 'in_progress' || message.run.state === 'waiting_approval'"
+                               @cancel="message.queueId ? research.cancelQueued(message.queueId) : research.cancelCurrent(message.run.id)" />
             <div v-if="message.thinking" class="thinking-block">
               <div class="thinking-header" @click="message.showThinking = !message.showThinking">
                 <span class="thinking-dot"></span>
@@ -190,9 +210,7 @@
               </div>
             </div>
             <div class="message-text">
-              <ResearchRunStatus v-if="message.run" :run="message.run" :created-at="message.createdAt"
-                                 :streaming="message.id === researchStreamingId" />
-              <div v-html="message.id && message.id === researchStreamingId
+              <div class="rendered-answer" :class="{ 'is-streaming': message.id && message.id === researchStreamingId }" v-html="message.id && message.id === researchStreamingId
                 ? researchStreamingHtml : message.html ?? renderRichMessage(message.text)"></div>
               <ul v-if="message.attachments?.length" class="research-attachment-list">
                 <li v-for="file in message.attachments" :key="file.position">
@@ -217,25 +235,7 @@
                 </button>
               </div>
             </div>
-            <div class="message-time" :class="{ 'research-message-footer': message.run }">
-              <el-popover v-if="message.run?.usage && message.id !== researchStreamingId"
-                          trigger="click" placement="top-start" :width="220">
-                <template #reference>
-                  <button type="button" class="research-usage">
-                    {{ formatResearchUsage(message.run.usage) }}
-                  </button>
-                </template>
-                <dl class="research-usage-details">
-                  <div v-if="message.run.usage.input != null">
-                    <dt>{{ $t('research.inputTokens') }}</dt>
-                    <dd>{{ formatTokens(message.run.usage.input) }}</dd>
-                  </div>
-                  <div v-if="message.run.usage.output != null">
-                    <dt>{{ $t('research.outputTokens') }}</dt>
-                    <dd>{{ formatTokens(message.run.usage.output) }}</dd>
-                  </div>
-                </dl>
-              </el-popover>
+            <div v-if="!message.run" class="message-time">
               {{ message.time }}
             </div>
           </div>
@@ -252,9 +252,15 @@
         </span>
       </div>
       <div class="input-area" :class="{ 'research-input-area': isResearch }">
+        <div v-if="isResearch && researchDragging" class="research-drop-overlay" aria-hidden="true">
+          <el-icon><Paperclip /></el-icon><strong>{{ $t('research.dropFiles') }}</strong>
+        </div>
+        <textarea v-if="isResearch" v-model="currentInput" maxlength="60000" rows="3"
+                  :placeholder="researchComposerPlaceholder" :aria-label="researchComposerPlaceholder"
+                  :disabled="currentOpening"
+                  @keydown.enter.exact.prevent="submitCurrent" class="qa-input research-composer" />
         <input 
-          v-model="currentInput"
-          :maxlength="isResearch ? 60000 : undefined"
+          v-if="!isResearch" v-model="currentInput"
           type="text" 
           :placeholder="$t('model.placeholder')"
           @keyup.enter="submitCurrent"
@@ -263,29 +269,25 @@
         <div v-if="isResearch" class="research-controls">
           <input ref="researchFileInput" type="file" multiple hidden @change="addResearchFiles">
           <button type="button" class="research-upload" :title="$t('research.fileLimit')"
-                  :disabled="researchSubmitting || researchOpening || researchBusy || researchFiles.length >= 4"
+                  :disabled="researchOpening || researchFiles.length >= 8"
                   @click="researchFileInput?.click()">
             <el-icon><Paperclip /></el-icon>{{ $t('research.addFile') }}
+            <span class="research-file-count">{{ researchFiles.length }}/8</span>
           </button>
-          <el-select :model-value="researchAgent" :aria-label="$t('research.agent')"
-                     :disabled="researchSubmitting || researchOpening"
-                     :placeholder="$t('research.agent')" class="research-agent-select" placement="top"
-                     :loading="researchAgentsLoading" :loading-text="$t('research.loadingAgents')"
-                     :no-data-text="researchAgentsError || $t('research.noAgents')"
-                     @visible-change="(visible) => visible && research.refreshAgents()"
-                     @change="research.selectAgent">
-            <el-option v-if="researchId && researchAgent && !researchAgentAvailable"
-                       :value="researchAgent" :label="researchAgent"
-                       :title="$t('research.unavailableAgent')" disabled />
-            <el-option v-for="item in researchAgents" :key="item.id" :value="item.id" :label="item.name" />
-          </el-select>
+          <span class="research-composer-hint">{{ $t('research.composerHint') }}</span>
         </div>
         <button type="button" @click="submitCurrent" class="send-btn"
                 :disabled="!currentInput.trim() || currentOpening || (isResearch
-                  ? !researchAgentAvailable || researchSubmitting || researchBusy : isLoading)">
+                  ? !researchAgentAvailable || researchOpening : isLoading)">
           <el-icon><Promotion /></el-icon>
           {{$t('model.send')}}
         </button>
+        <span v-if="isResearch" class="research-input-count">{{ currentInput.length.toLocaleString(locale) }} / 60,000</span>
+        <div v-if="isResearch && researchSubmitting && researchFiles.length" class="research-upload-progress" role="progressbar"
+             :aria-valuenow="researchUploadProgress || 0" aria-valuemin="0" aria-valuemax="100">
+          <span :style="{ width: (researchUploadProgress || 0) + '%' }"></span>
+          <small>{{ $t('research.uploading', { percent: researchUploadProgress || 0 }) }}</small>
+        </div>
       </div>
     </div>
 
@@ -312,14 +314,18 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
+import MarkdownIt from 'markdown-it'
+import DOMPurify from 'dompurify'
+import { defineAsyncComponent, ref, computed, reactive, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import aiAvatarUrl from '@/assets/icon/ai-avatar.png'
-import AiAnswerGraph from './AiAnswerGraph.vue'
+const AiAnswerGraph = defineAsyncComponent(() => import('./AiAnswerGraph.vue'))
 import ResearchRunStatus from './ResearchRunStatus.vue'
 import { extractResearchTextFiles } from '@/utils/researchTextFiles'
 import { useResearchChat } from '@/composables/useResearchChat'
+import { getHerbsList, getPrescriptionsList, getSymptomsList, getSyndromesList, getCompoundsList,
+  getPrescriptionCoreHerbs, getPrescriptionSyndromes, getPrescriptionSymptoms, getHerbCompounds } from '@/api/medicine'
 import {
   chatWithLlm,
   chatWithLlmStream,
@@ -332,13 +338,18 @@ import {
   updateAiConversation,
   deleteAiConversation
 } from '@/api/llm'
-import { ChatDotRound, Reading, ChatLineRound, UserFilled, ChatDotSquare, User, Promotion, Opportunity, WarningFilled, Plus, Delete, Edit, Check, Close, Connection, Document, Download, Paperclip } from '@element-plus/icons-vue'
-import { ArrowDown, ArrowUp } from '@element-plus/icons-vue'
+import { ChatDotRound, Reading, ChatLineRound, UserFilled, ChatDotSquare, User, Promotion, Opportunity, WarningFilled, Plus, Delete, Edit, Check, Close, Document, Download, Paperclip } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowUp, Search } from '@element-plus/icons-vue'
 
+const props = defineProps({
+  researchOnly: Boolean,
+  agentId: { type: String, default: '' }
+})
+const researchOnly = computed(() => props.researchOnly)
 const { t, locale } = useI18n()
 const mobileHistoryOpen = ref(false)
 
-const mode = ref(sessionStorage.getItem('tcmseek-model-mode') === 'research' ? 'research' : 'academic')
+const mode = ref(props.researchOnly ? 'research' : 'academic')
 const isResearch = computed(() => mode.value === 'research')
 const CONVERSATION_PAGE_SIZE = 30
 const inputText = ref('')
@@ -388,16 +399,93 @@ const research = useResearchChat(isResearch, t, (force) => {
   if (container && (force || container.scrollHeight - container.scrollTop - container.clientHeight < 80)) {
     scrollMessagesToBottom()
   }
-})
+}, { restoreSelection: true })
 const {
   agents: researchAgents, agent: researchAgent, id: researchId, history: researchHistory,
   agentsLoading: researchAgentsLoading, agentsError: researchAgentsError, agentAvailable: researchAgentAvailable,
   turns: researchTurns, files: researchFiles, input: researchInput, error: researchError,
-  listing: researchListing, opening: researchOpening, submitting: researchSubmitting, busy: researchBusy,
+  listing: researchListing, opening: researchOpening, submitting: researchSubmitting, uploadProgress: researchUploadProgress,
+  queue: researchQueue, queueBusy: researchQueueBusy, busy: researchBusy,
   hasMore: researchHasMore, older: researchOlder, loadingOlder: researchLoadingOlder,
   visibleReply: researchVisibleReply, catchingUp: researchCatchingUp, latestRun: researchLatestRun
 } = research
 const researchFileInput = ref(null)
+const researchDragging = ref(false)
+const researchExamples = ref({ herb: '', formula: '', syndrome: '', symptom: '', compound: '', evidence: 'exploration' })
+let researchDragDepth = 0
+watch(() => props.agentId, (id) => { if (id) research.start(id, { clearSelection: false }) }, { immediate: true })
+const currentResearchAgentName = computed(() => researchAgents.value.find((item) => item.id === researchAgent.value)?.name || '')
+const researchSearch = ref('')
+const filteredResearchHistory = computed(() => {
+  const query = researchSearch.value.trim().toLocaleLowerCase(locale.value)
+  return researchHistory.value
+    .filter((item) => !researchAgent.value || item.agent === researchAgent.value)
+    .filter((item) => !query || String(item.title || '').toLocaleLowerCase(locale.value).includes(query))
+})
+const researchPrompts = computed(() => {
+  const sample = researchExamples.value
+  const choose = (label, text) => ({ label: t(label), text })
+  if (researchAgent.value.includes('clinical-translation')) return [
+    choose('agent.promptClinicalLabel', sample.syndrome
+      ? t('agent.promptClinical1', { first: sample.formula, second: sample.syndrome })
+      : t('agent.promptClinicalNoSyndrome', { first: sample.formula || t('agent.sampleFormula') })),
+    choose('agent.promptClinicalLabel', sample.symptom
+      ? t('agent.promptClinical2', { first: sample.formula, second: sample.symptom })
+      : t('agent.promptClinicalNoSymptom', { first: sample.formula || t('agent.sampleFormula') })),
+    choose('agent.promptClinicalLabel', t('agent.promptClinical3', { first: sample.formula || t('agent.sampleFormula'), second: sample.herb || t('agent.sampleHerb') }))
+  ]
+  if (researchAgent.value.includes('tcm-formulas')) return [
+    choose('agent.promptFormulaLabel', t('agent.promptFormula1', { first: sample.formula || t('agent.sampleFormula'), second: sample.herb || t('agent.sampleHerb') })),
+    choose('agent.promptFormulaLabel', sample.syndrome
+      ? t('agent.promptFormula2', { first: sample.formula, second: sample.syndrome })
+      : t('agent.promptFormulaNoSyndrome', { first: sample.formula || t('agent.sampleFormula') })),
+    choose('agent.promptFormulaLabel', t('agent.promptFormula3', { first: sample.formula || t('agent.sampleFormula'), second: sample.herb || t('agent.sampleHerb') }))
+  ]
+  return [
+    choose('agent.promptResearchLabel', t('agent.promptResearch1', { first: sample.herb || t('agent.sampleHerb'), second: sample.compound || t('agent.sampleCompound') })),
+    choose('agent.promptResearchLabel', sample.compound
+      ? t('agent.promptResearch2', { first: sample.herb || t('agent.sampleHerb'), second: sample.compound })
+      : t('agent.promptResearchNoCompound', { first: sample.herb || t('agent.sampleHerb') })),
+    choose('agent.promptResearchLabel', t('agent.promptResearch3', { first: sample.formula || t('agent.sampleFormula'), second: sample.herb || t('agent.sampleHerb') }))
+  ]
+})
+const researchExampleRequest = async (method) => {
+  const response = await method({ page: 1, pageSize: 8 })
+  return response?.code === 200 && Array.isArray(response.rows) ? response.rows : []
+}
+watch(() => props.agentId, async (id) => {
+  if (!id) return
+  const named = async (method, keyword, fields) => {
+    const rows = await researchExampleRequest((params) => method({ ...params, keyword }))
+    return rows.find((row) => fields.some((field) => row?.[field]?.includes(keyword))) || rows[0] || null
+  }
+  const nameOf = (row, fields) => fields.map((field) => row?.[field]?.trim()).find(Boolean) || ''
+  const [formula, herb] = await Promise.all([
+    named(getPrescriptionsList, '四君子汤', ['nameZh']),
+    named(getHerbsList, '人参', ['herbNameZh'])
+  ])
+  if (props.agentId !== id) return
+  const formulaId = formula?.tcmPrescriptionId
+  const herbId = herb?.tcmHerbId
+  const [herbRows, syndromeRows, compoundRows, symptomRows] = await Promise.all([
+    formulaId ? researchExampleRequest((params) => getPrescriptionCoreHerbs(formulaId, params)) : [],
+    formulaId ? researchExampleRequest((params) => getPrescriptionSyndromes(formulaId, params)) : [],
+    herbId ? researchExampleRequest((params) => getHerbCompounds(herbId, params)) : [],
+    formulaId ? researchExampleRequest((params) => getPrescriptionSymptoms(formulaId, params)) : []
+  ])
+  if (props.agentId !== id) return
+  const linkedHerb = herbRows[0]
+  const linkedSyndrome = syndromeRows[0]
+  const linkedCompound = compoundRows.find((row) => row.compoundName)
+  researchExamples.value = {
+    formula: nameOf(formula, ['nameZh']),
+    herb: nameOf(linkedHerb, ['herbNameZh']) || nameOf(herb, ['herbNameZh']),
+    syndrome: nameOf(linkedSyndrome, ['syndromeNameZh']),
+    symptom: nameOf(symptomRows[0], ['symptomNameZh']),
+    compound: nameOf(linkedCompound, ['compoundName']),
+    evidence: linkedHerb && linkedSyndrome && linkedCompound ? 'linked' : 'partial'
+  }
+}, { immediate: true })
 const currentInput = computed({
   get: () => isResearch.value ? researchInput.value : inputText.value,
   set: (value) => {
@@ -405,6 +493,9 @@ const currentInput = computed({
     else inputText.value = value
   }
 })
+const researchComposerPlaceholder = computed(() => researchAgent.value.includes('clinical-translation')
+  ? t('agent.composerClinical')
+  : researchAgent.value.includes('tcm-formulas') ? t('agent.composerFormula') : t('agent.composerResearch'))
 const currentOpening = computed(() => isResearch.value ? researchOpening.value : isConversationOpening.value)
 const currentError = computed(() => isResearch.value
   ? researchError.value || researchAgentsError.value
@@ -429,7 +520,15 @@ const researchMessages = computed(() => researchTurns.value.flatMap(({ input, ru
 }))
 const researchStreamingId = computed(() => researchCatchingUp.value ? researchLatestRun.value?.id : undefined)
 const researchStreamingHtml = computed(() => renderRichMessage(researchVisibleReply.value))
-const currentMessages = computed(() => isResearch.value ? researchMessages.value : chatHistory[mode.value])
+const currentMessages = computed(() => {
+  if (!isResearch.value) return chatHistory[mode.value]
+  const queued = researchQueue.value.flatMap((task) => [
+    { id: task.id + '-user', type: 'user', html: renderRichMessage(task.text), time: displayTime(task.createdAt), attachments: task.files.map((file, position) => ({ name: file.name, position })) },
+    { id: task.id, type: 'bot', text: '', html: '', time: '', queueId: task.id,
+      run: { id: task.id, state: task.status, activity: [] }, createdAt: task.createdAt }
+  ])
+  return [...researchMessages.value, ...queued]
+})
 const currentConversations = computed(() => isResearch.value ? researchHistory.value : conversations[mode.value])
 const currentSessionId = computed(() => isResearch.value ? researchId.value : sessionIdForMode(mode.value))
 const hasMoreConversations = computed(() => isResearch.value ? researchHasMore.value
@@ -437,23 +536,45 @@ const hasMoreConversations = computed(() => isResearch.value ? researchHasMore.v
 
 const displayTime = (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 const openResearchConversation = (conversation) => {
-  if (!researchSubmitting.value && conversation.id !== researchId.value) void research.select(conversation.id)
+  if (!researchSubmitting.value && conversation.agent === researchAgent.value && conversation.id !== researchId.value) {
+    void research.select(conversation.id, researchAgent.value)
+  }
 }
 const addResearchFiles = (event) => {
   research.addFiles(event.target.files)
   event.target.value = ''
 }
+const onResearchDragEnter = (event) => {
+  if (!isResearch.value || researchOpening.value) return
+  if (!event.dataTransfer?.types?.includes('Files')) return
+  researchDragDepth += 1
+  researchDragging.value = true
+}
+const onResearchDragLeave = (event) => {
+  if (!isResearch.value) return
+  if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget)) {
+    researchDragDepth = 0
+    researchDragging.value = false
+  } else {
+    researchDragDepth = Math.max(0, researchDragDepth - 1)
+    if (!researchDragDepth) researchDragging.value = false
+  }
+}
+const onResearchDrop = (event) => {
+  if (!isResearch.value || researchOpening.value) return
+  researchDragDepth = 0
+  researchDragging.value = false
+  research.addFiles(event.dataTransfer?.files)
+}
 const removeResearchFile = (index) => {
   researchFiles.value = researchFiles.value.filter((_, position) => position !== index)
 }
-const tokenFormatter = computed(() => new Intl.NumberFormat(locale.value))
-const formatTokens = (count) => tokenFormatter.value.format(count)
-const formatResearchUsage = ({ input, output }) => input == null || output == null
-  ? t('research.usage')
-  : t('research.tokenUsage', { count: formatTokens(input + output) })
 const submitCurrent = (event) => {
   if (event.isComposing) return
-  return isResearch.value ? research.send() : sendMessage()
+  if (!isResearch.value) return sendMessage()
+  if (!currentInput.value.trim() || currentOpening.value) return
+  research.send()
+  void nextTick(() => scrollMessagesToBottom(true))
 }
 const downloadResearchArtifact = async (id, { index, name, text }) => {
   try {
@@ -465,7 +586,7 @@ const downloadResearchArtifact = async (id, { index, name, text }) => {
     link.href = url
     link.download = name
     link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    requestAnimationFrame(() => URL.revokeObjectURL(url))
   } catch {
     ElMessage.error(t('research.downloadFailed'))
   }
@@ -473,12 +594,6 @@ const downloadResearchArtifact = async (id, { index, name, text }) => {
 
 watch(mode, async (newMode) => {
   errorMessage.value = ''
-  if (newMode === 'research') {
-    sessionStorage.setItem('tcmseek-model-mode', 'research')
-    scrollMessagesToBottom()
-    return
-  }
-  sessionStorage.removeItem('tcmseek-model-mode')
   await loadConversations(newMode)
   if (currentMessages.value.length) {
     scrollMessagesToBottom()
@@ -818,128 +933,28 @@ const renderMessage = (raw = '') => {
     .replace(/\n/g, '<br/>')
 }
 
-const renderRichMessage = (raw = '') => {
-  if (!raw) return ''
-  const escapeHtml = (s) =>
-    s
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-
-  const formatInline = (text = '') =>
-    escapeHtml(text)
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/`([^`]+?)`/g, '<code>$1</code>')
-
-  const splitTableRow = (line = '') =>
-    line
-      .trim()
-      .replace(/^\|/, '')
-      .replace(/\|$/, '')
-      .split('|')
-      .map((cell) => cell.trim())
-
-  const isTableSeparator = (line = '') =>
-    /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line)
-
-  const headingMatch = (line = '') => line.match(/^(#{1,4})\s+(.+)$/)
-  const isHorizontalRule = (line = '') => /^\s*-{3,}\s*$/.test(line)
-  const unorderedListMatch = (line = '') => line.match(/^\s*[-*]\s+(.+)$/)
-  const orderedListMatch = (line = '') => line.match(/^\s*\d+\.\s+(.+)$/)
-
-  const renderTable = (lines, start) => {
-    const headers = splitTableRow(lines[start])
-    const rows = []
-    let index = start + 2
-    while (index < lines.length && lines[index].includes('|') && lines[index].trim()) {
-      rows.push(splitTableRow(lines[index]))
-      index += 1
-    }
-
-    const headerHtml = headers.map((cell) => `<th>${formatInline(cell)}</th>`).join('')
-    const bodyHtml = rows
-      .map((row) => {
-        const cells = headers.map((_, cellIndex) => `<td>${formatInline(row[cellIndex] || '')}</td>`).join('')
-        return `<tr>${cells}</tr>`
-      })
-      .join('')
-
-    return {
-      html: `<div class="markdown-table-wrap"><table class="markdown-table"><thead><tr>${headerHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`,
-      nextIndex: index
-    }
-  }
-
-  const renderList = (lines, start, ordered = false) => {
-    const tag = ordered ? 'ol' : 'ul'
-    const items = []
-    let index = start
-    while (index < lines.length) {
-      const match = ordered ? orderedListMatch(lines[index]) : unorderedListMatch(lines[index])
-      if (!match) break
-      items.push(`<li>${formatInline(match[1])}</li>`)
-      index += 1
-    }
-    return {
-      html: `<${tag} class="markdown-list">${items.join('')}</${tag}>`,
-      nextIndex: index
-    }
-  }
-
-  const lines = raw.replace(/\r\n/g, '\n').split('\n')
-  const blocks = []
-  let textLines = []
-
-  const flushText = () => {
-    if (!textLines.length) return
-    blocks.push(textLines.map(formatInline).join('<br/>'))
-    textLines = []
-  }
-
-  for (let i = 0; i < lines.length; i += 1) {
-    if (!lines[i].trim()) {
-      flushText()
-      continue
-    }
-    if (isHorizontalRule(lines[i])) {
-      flushText()
-      blocks.push('<hr class="markdown-hr"/>')
-      continue
-    }
-    const heading = headingMatch(lines[i])
-    if (heading) {
-      flushText()
-      const level = Math.min(4, heading[1].length + 2)
-      blocks.push(`<h${level} class="markdown-heading">${formatInline(heading[2])}</h${level}>`)
-      continue
-    }
-    if (unorderedListMatch(lines[i])) {
-      flushText()
-      const list = renderList(lines, i)
-      blocks.push(list.html)
-      i = list.nextIndex - 1
-      continue
-    }
-    if (orderedListMatch(lines[i])) {
-      flushText()
-      const list = renderList(lines, i, true)
-      blocks.push(list.html)
-      i = list.nextIndex - 1
-      continue
-    }
-    if (i + 1 < lines.length && lines[i].includes('|') && isTableSeparator(lines[i + 1])) {
-      flushText()
-      const table = renderTable(lines, i)
-      blocks.push(table.html)
-      i = table.nextIndex - 1
-      continue
-    }
-    textLines.push(lines[i])
-  }
-  flushText()
-
-  return blocks.join('<br/>')
+const richMarkdown = new MarkdownIt({ html: false, linkify: true, breaks: true, typographer: true })
+richMarkdown.renderer.rules.heading_open = (tokens, index, options, env, self) => {
+  tokens[index].attrJoin('class', 'markdown-heading')
+  return self.renderToken(tokens, index, options)
 }
+richMarkdown.renderer.rules.table_open = () => '<div class="markdown-table-wrap"><table class="markdown-table">'
+richMarkdown.renderer.rules.table_close = () => '</table></div>'
+richMarkdown.renderer.rules.link_open = (tokens, index, options, env, self) => {
+  tokens[index].attrSet('target', '_blank')
+  tokens[index].attrSet('rel', 'noopener noreferrer')
+  tokens[index].attrJoin('class', 'markdown-link')
+  return self.renderToken(tokens, index, options)
+}
+richMarkdown.renderer.rules.fence = (tokens, index) => {
+  const token = tokens[index]
+  const language = token.info.trim().split(/\s+/)[0]
+  const label = language ? '<span class="code-language">' + DOMPurify.sanitize(language) + '</span>' : ''
+  return '<div class="markdown-code-block">' + label + '<pre><code>' + richMarkdown.utils.escapeHtml(token.content) + '</code></pre></div>'
+}
+const renderRichMessage = (raw = '') => raw
+  ? DOMPurify.sanitize(richMarkdown.render(String(raw)), { USE_PROFILES: { html: true } })
+  : ''
 
 const parseReply = (raw) => {
   if (!raw) return { finalText: '', thinking: '' }
@@ -1217,6 +1232,182 @@ const sendMessage = async () => {
   min-height: 70vh;
 }
 
+.qa-container.research-workspace {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e3ebe6;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 36px rgba(28, 58, 43, .06);
+}
+.research-workspace .qa-workspace {
+  height: min(760px, calc(100vh - 206px));
+  min-height: 520px;
+  grid-template-columns: 244px minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+.research-workspace .history-panel {
+  height: 100%;
+  max-height: none;
+  padding: 18px 14px;
+  position: static;
+  border: 0;
+  border-inline-end: 1px solid #e8eeea;
+  border-radius: 0;
+  background: #fcfdfc;
+}
+.research-workspace .history-header { margin: 0 0 14px; }
+.research-workspace .history-header h3 { color: #29483b; font-size: 14px; }
+.research-workspace .history-new-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: #176b4a;
+  font-size: 12px;
+  transition: background-color 150ms ease, box-shadow 180ms ease, opacity 150ms ease;
+}
+.research-workspace .history-new-btn:hover:not(:disabled) {
+  background: #10583b;
+  box-shadow: 0 3px 10px rgba(23, 107, 74, .18);
+}
+.history-search {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: 1px solid #e5ece8;
+  border-radius: 9px;
+  background: #fff;
+  color: #819087;
+}
+.history-search:focus-within { border-color: #83b69b; box-shadow: 0 0 0 3px rgba(23,107,74,.08); }
+.history-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #29483b; font: inherit; font-size: 12px; }
+.history-search input::placeholder { color: #9aa79f; }
+.history-search button { display: grid; place-items: center; width: 25px; height: 25px; flex: none; border: 0; border-radius: 6px; color: #71817a; background: transparent; cursor: pointer; }
+.research-workspace #qa-history-content { padding-top: 9px; }
+.research-workspace .history-list { max-height: none; gap: 4px; overflow: auto; }
+.research-workspace .history-item { min-height: 56px; padding: 9px 10px; border: 0; background: transparent; transition: background-color 160ms ease, opacity 160ms ease; }
+.research-workspace .history-item:hover { background: #f1f6f2; }
+.research-workspace .history-item.active { background: #eaf3ed; box-shadow: inset 2px 0 #176b4a; }
+.research-workspace .history-item.active .history-title { color: #155a3f; }
+.research-workspace .history-title { color: #33493e; font-size: 12px; font-weight: 550; }
+.research-workspace .history-meta { margin-top: 4px; font-size: 11px; }
+.research-workspace .history-more-btn { margin-top: 6px; border-color: #dce7e0; color: #176b4a; }
+.research-workspace .qa-main { min-height: 0; padding: 18px 20px 14px; display: flex; flex-direction: column; }
+.research-toolbar { min-height: 48px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; }
+.research-agent-info { min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.research-workspace .research-agent-info:empty { display: none; }
+.research-agent-label { color: #829087; font-size: 11px; }
+.research-agent-name { overflow: hidden; color: #29483b; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.research-workspace .research-agent-select { width: 205px; flex: none; }
+.research-workspace .research-agent-select .el-select__wrapper { min-height: 36px; border-radius: 9px; box-shadow: 0 0 0 1px #e3ebe6 inset; }
+.research-live-status { display: inline-flex; align-items: center; gap: 6px; color: #176b4a; font-size: 11px; white-space: nowrap; }
+.research-live-status i { width: 7px; height: 7px; border-radius: 50%; background: #2e9a68; }
+.research-workspace .error-banner { flex: none; margin: 0 0 10px; }
+.research-retry { flex: none; min-height: 34px; margin-inline-start: auto; padding: 0 10px; border: 1px solid #e8b9b5; border-radius: 8px; background: #fff; color: #a33028; font: inherit; font-size: 12px; cursor: pointer; }
+.research-retry:hover:not(:disabled) { background: #fff0ee; }
+.research-retry:disabled { opacity: .6; cursor: wait; }
+.research-workspace .chat-area { min-height: 0; flex: 1; margin: 0; display: flex; flex-direction: column; border: 0; border-radius: 0; }
+.research-workspace .chat-area { width: min(100%, 1120px); margin-inline: auto; border: 1px solid #dfe8e2; border-radius: 18px; overflow: hidden; background: #fff; resize: both; box-sizing: border-box; }
+.research-workspace .messages { min-height: 0; max-height: none; flex: 1; padding: 14px clamp(12px, 3vw, 44px); background: #fff; }
+.research-workspace .welcome-message { max-width: 660px; margin: auto; padding: 26px 16px 32px; color: #78877f; }
+.research-workspace .welcome-message h3 { margin-bottom: 8px; color: #29483b; font-size: 21px; font-weight: 620; }
+.research-workspace .welcome-message > p { margin: 0; font-size: 15px; line-height: 1.6; }
+.research-prompts { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.research-prompts button { min-height: 66px; width: min(100%, 300px); padding: 10px 12px; border: 1px solid #e1eae4; border-radius: 10px; background: #fbfcfb; color: #425b4d; font: inherit; text-align: start; cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 180ms cubic-bezier(.22,1,.36,1); }
+.research-prompts button span { display: none; }
+.research-prompts button strong { display: block; font-size: 14px; font-weight: 560; line-height: 1.6; }
+.research-prompts button:hover:not(:disabled) { border-color: #b8d4c3; background: #f0f6f2; color: #155a3f; }
+.research-prompts button:active:not(:disabled) { transform: translateY(1px); }
+.research-workspace .message { max-width: 860px; margin: 0 auto 20px; animation: research-message-enter 260ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes research-message-enter { from { opacity: 0; transform: translateY(7px) scale(.99); } to { opacity: 1; transform: none; } }
+.research-workspace .message-text { line-height: 1.75; }
+.research-workspace .message.user .message-text { background: #edf4ef; color: #29483b; }
+.research-workspace .message.bot .message-text { background: #fff; }
+.research-workspace .research-files { flex: none; padding: 9px 12px 0; }
+.research-workspace .input-area {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  padding: 11px 13px 8px;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #edf2ee;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(30, 66, 46, .055);
+}
+.research-workspace .research-composer { width: 100%; min-width: 0; min-height: 88px; max-width: 100%; max-height: 32vh; grid-column: 1 / -1; resize: both; overflow: auto; border: 0; padding: 4px 2px 0; font-family: inherit; font-size: 16px; line-height: 1.7; }
+.research-workspace .research-composer:focus { border: 0; box-shadow: none; }
+.research-controls { min-width: 0; }
+.research-workspace .research-upload { min-height: 34px; padding: 6px 9px; border-color: #e1eae4; border-radius: 8px; background: #fff; font-size: 12px; transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease; }
+.research-workspace .research-upload:hover:not(:disabled) { border-color: #b8d4c3; background: #f4f8f5; }
+.research-file-count { color: #63796b; font-size: 13px; }
+.research-composer-hint { color: #63796b; font-size: 13px; }
+.research-drop-overlay { position: absolute; z-index: 3; inset: 5px; display: flex; align-items: center; justify-content: center; gap: 11px; border: 2px dashed #6ea786; border-radius: 11px; background: #f4faf5f2; color: #176b4a; pointer-events: none; animation: drop-fade 160ms ease both; }
+.research-drop-overlay .el-icon { font-size: 20px; }
+.research-drop-overlay strong { font-size: 15px; }
+.research-upload-progress { grid-column: 1 / -1; position: relative; height: 4px; overflow: visible; border-radius: 5px; background: #e8efe9; }
+.research-upload-progress > span { display: block; height: 100%; border-radius: inherit; background: #27805a; transition: width 180ms ease; }
+.research-upload-progress small { position: absolute; top: 7px; right: 0; color: #65796b; font-size: 11px; }
+@keyframes drop-fade { from { opacity: .6; } to { opacity: 1; } }
+.research-workspace .send-btn { min-height: 36px; align-self: center; justify-content: center; padding: 0 14px; border-radius: 9px; background: #176b4a; font-size: 13px; transition: background-color 150ms ease, box-shadow 160ms ease, opacity 150ms ease; }
+.research-workspace .send-btn:hover:not(:disabled) { transform: none; background: #10583b; box-shadow: 0 3px 10px rgba(23,107,74,.18); }
+.research-input-count { display: none; }
+.research-workspace .qa-container *, .research-workspace * { min-width: 0; }
+@media (max-width: 900px) {
+  .research-workspace .qa-workspace { grid-template-columns: 210px minmax(0, 1fr); }
+  .research-workspace .qa-main { padding-inline: 14px; }
+}
+@media (max-width: 700px) {
+  .research-workspace { overflow: visible; }
+  .research-workspace .qa-workspace { height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr); }
+  .research-workspace .history-panel { height: auto; max-height: none; padding: 8px 12px; border: 0; border-bottom: 1px solid #e8eeea; }
+  .research-workspace .history-header { margin: 0; }
+  .research-workspace .history-header h3 { display: none; }
+  .research-workspace .history-search { margin-top: 4px; transition: opacity 120ms ease, visibility 120ms ease; }
+  .research-workspace .history-search input { font-size: 16px; }
+  .research-workspace .history-panel:not(.history-open) .history-search { height: 0; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; visibility: hidden; overflow: hidden; }
+  .research-workspace #qa-history-content { max-height: 260px; padding-top: 6px; overflow: auto; transition: opacity 120ms ease, max-height 220ms cubic-bezier(.22,1,.36,1); }
+  .research-workspace .history-panel:not(.history-open) #qa-history-content { max-height: 0; padding-block: 0; opacity: 0; visibility: hidden; transition: opacity 100ms ease, visibility 0s 100ms, max-height 180ms cubic-bezier(.22,1,.36,1) 100ms; }
+  .research-workspace .history-list { max-height: 240px; }
+  .research-workspace .qa-main { min-height: 64vh; padding: 10px; }
+  .research-toolbar { min-height: 40px; margin-bottom: 6px; gap: 8px; }
+  .research-agent-info { flex: 1; flex-wrap: wrap; gap: 3px 6px; }
+  .research-agent-label { width: 100%; font-size: 10px; }
+  .research-agent-name { font-size: 13px; }
+  .research-workspace .research-agent-select { width: min(46%, 180px); }
+  .research-workspace .research-agent-select .el-select__wrapper { min-height: 38px; }
+  .research-workspace .messages { min-height: 38vh; padding: 10px 2px; }
+  .research-workspace .welcome-message { padding: 26px 8px; }
+  .research-workspace .welcome-message h3 { font-size: 18px; }
+  .research-prompts { margin-top: 16px; justify-content: flex-start; }
+  .research-prompts button { min-height: 58px; width: 100%; padding: 9px 11px; }
+  .research-prompts button span { font-size: 11px; }
+  .research-prompts button strong { font-size: 14px; }
+  .research-workspace .message { gap: 8px; margin-bottom: 14px; }
+  .research-workspace .message-avatar { width: 28px; height: 28px; flex: none; }
+  .research-workspace .input-area { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 10px; }
+  .research-workspace .research-composer { min-height: 64px; max-height: 24vh; font-size: 16px; resize: both; }
+  .research-controls { display: flex; flex-wrap: wrap; }
+  .research-composer-hint { font-size: 11px; }
+  .research-workspace .research-upload { min-height: 44px; }
+  .research-workspace .send-btn { min-height: 44px; }
+  .research-input-count { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .research-workspace .message { animation: reduced-motion-fade 160ms ease both; }
+  .research-workspace .history-item:active,
+  .research-workspace .history-new-btn:active,
+  .research-workspace .send-btn:active { transform: none; }
+}
+
 .qa-header {
   display: flex;
   justify-content: space-between;
@@ -1281,6 +1472,13 @@ const sendMessage = async () => {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.history-item:active,
+.history-new-btn:active,
+.mobile-history-toggle:active {
+  opacity: .72;
+  transform: scale(.98);
 }
 
 .history-new-btn:disabled {
@@ -1446,7 +1644,7 @@ const sendMessage = async () => {
   background: white;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   font-size: 14px;
   font-weight: 500;
   color: #2d8659;
@@ -1497,7 +1695,12 @@ const sendMessage = async () => {
   margin-bottom: 20px;
 }
 
+.messages.switching {
+  opacity: .62;
+}
+
 .messages {
+  transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
   max-height: 65vh;
   overflow-y: auto;
   padding: 20px;
@@ -1592,6 +1795,19 @@ const sendMessage = async () => {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
+.message-text :deep(p) { margin: 0 0 12px; }
+.message-text :deep(p:last-child) { margin-bottom: 0; }
+.message-text :deep(.markdown-heading) { padding-bottom: 7px; border-bottom: 1px solid #e8eee9; }
+.message-text :deep(.markdown-link) { color: #176f54; text-decoration: underline; text-decoration-color: #9bc5ae; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.message-text :deep(.markdown-link:hover) { color: #0d503d; text-decoration-color: currentColor; }
+.message-text :deep(blockquote) { margin: 12px 0; padding: 9px 13px; border-left: 3px solid #70a789; border-radius: 0 8px 8px 0; background: #f4f8f4; color: #566b60; }
+.message-text :deep(.markdown-code-block) { margin: 12px 0; overflow: hidden; border: 1px solid #dce7df; border-radius: 9px; background: #f6f8f6; }
+.message-text :deep(.markdown-code-block pre) { margin: 0; padding: 13px 15px; overflow-x: auto; }
+.message-text :deep(.markdown-code-block code) { padding: 0; background: transparent; color: #31453a; font-size: 12px; line-height: 1.65; }
+.message-text :deep(.code-language) { display: block; padding: 6px 12px; border-bottom: 1px solid #e2eae4; color: #728278; font-size: 10px; }
+.message-text :deep(ul), .message-text :deep(ol) { padding-left: 22px; }
+.message-text :deep(li + li) { margin-top: 5px; }
 
 .message-text :deep(code) {
   padding: 2px 5px;
@@ -1847,10 +2063,6 @@ const sendMessage = async () => {
 }
 
 .research-artifact:hover,
-.research-usage:hover {
-  background: #eaf4ee;
-}
-
 .research-file-icon,
 .research-download-icon {
   flex: none;
@@ -1860,44 +2072,13 @@ const sendMessage = async () => {
   margin-inline-start: auto;
 }
 
-.research-message-footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.research-usage {
-  padding: 3px 7px;
-  border: 0;
-  border-radius: 5px;
-  color: #536a61;
-  background: #f0f6f2;
-  font: inherit;
-  cursor: pointer;
-}
-
-.research-usage-details {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-}
-
-.research-usage-details div {
-  display: flex;
-  justify-content: space-between;
-}
-
-.research-usage-details dd {
-  margin: 0;
-}
-
 .qa-input {
   flex: 1;
   padding: 12px 16px;
   border: 2px solid #e0e0e0;
   border-radius: 8px;
   font-size: 14px;
-  transition: all 0.3s ease;
+  transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
 .qa-input:focus {
@@ -1915,10 +2096,31 @@ const sendMessage = async () => {
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  transition: all 0.3s ease;
+  transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.qa-container {
+  animation: qa-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes qa-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-container {
+    animation: reduced-motion-fade 160ms ease both;
+  }
+
+  .qa-container * {
+    animation: none !important;
+    transition-property: opacity, color, background-color, border-color, box-shadow !important;
+    transform: none !important;
+  }
 }
 
 .send-btn:hover:not(:disabled) {
@@ -1955,7 +2157,7 @@ const sendMessage = async () => {
   border: 1px solid #2d8659;
   border-radius: 20px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   font-size: 14px;
   color: #2d8659;
 }
@@ -1973,7 +2175,7 @@ const sendMessage = async () => {
   color: white;
   border-radius: 8px;
   font-size: 13px;
-  transition: all 0.2s ease;
+  transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   cursor: pointer;
 }
 
@@ -2038,9 +2240,22 @@ const sendMessage = async () => {
     margin-bottom: 0;
   }
 
-  .history-header h3,
-  .history-panel:not(.history-open) #qa-history-content {
+  .history-header h3 {
     display: none;
+  }
+
+  #qa-history-content {
+    max-height: 290px;
+    overflow: hidden;
+    transition: max-height 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease 60ms;
+  }
+
+  .history-panel:not(.history-open) #qa-history-content {
+    max-height: 0;
+    padding-block: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 100ms ease, visibility 0s 100ms, max-height 220ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
   }
 
   .mobile-history-toggle {
@@ -2082,7 +2297,7 @@ const sendMessage = async () => {
   }
 
   .research-input-area .qa-input {
-    flex-basis: 100%;
+    flex-basis: auto;
     min-width: 0;
   }
 
@@ -2090,6 +2305,9 @@ const sendMessage = async () => {
     flex: 1 1 0;
     min-width: 0;
   }
+
+  .research-workspace .research-composer { min-height: 86px; max-height: 34vh; padding: 5px 3px; }
+  .research-workspace .input-area { align-items: center; }
 
   .research-agent-select {
     max-width: 100%;
@@ -2101,4 +2319,38 @@ const sendMessage = async () => {
     white-space: nowrap;
   }
 }
+
+/* Agent-only layout overrides are scoped by the research-workspace class. */
+.research-workspace .qa-workspace{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
+.research-workspace .history-panel{min-height:0;display:flex;flex-direction:column}
+.research-workspace #qa-history-content{min-height:0;flex:1;overflow:auto}
+.research-workspace .qa-main{flex:1;min-height:0;height:100%;padding:12px 16px 10px}
+.research-workspace .chat-area{min-height:0;flex:1}
+.research-workspace .messages{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+.research-workspace .message{width:min(100%,860px);max-width:860px}
+.research-workspace .message-content,.research-workspace .message-text{width:100%;max-width:none}
+.research-workspace .message.bot .message-text{padding:0 2px}
+.research-workspace .message.bot .message-content{min-width:0}
+.research-workspace .message.bot .message-time{display:none}
+.research-workspace .rendered-answer.is-streaming:after{content:'';display:inline-block;width:7px;height:1em;margin-left:5px;vertical-align:-.12em;border-radius:2px;background:#36815b;animation:answer-caret 800ms steps(2,end) infinite}
+.research-workspace .input-area{width:min(100%,860px);margin-inline:auto}
+.research-workspace .research-composer{min-height:68px;max-height:min(22vh,190px);resize:both}
+@keyframes answer-caret{50%{opacity:0}}
+@media(max-width:700px){
+  .research-workspace{overflow:hidden}
+  .research-workspace .qa-workspace{height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .research-workspace .history-panel{height:auto;max-height:none;min-height:0;padding:5px 9px}
+  .research-workspace .qa-main{height:100%;min-height:0;padding:6px}
+  .research-workspace .messages{min-height:0;padding:8px 3px}
+  .research-workspace .message{max-width:none}
+  .research-workspace .input-area{flex:none;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:8px}
+  .research-workspace .chat-area{width:100%;resize:none;border-radius:14px}
+  .research-workspace .message{width:100%;max-width:none}
+  .research-workspace .input-area{width:100%;margin-inline:0}
+  .research-workspace .research-composer{min-height:58px;max-height:20dvh;resize:both}
+  .research-workspace .research-controls{grid-column:1;display:flex;align-items:center;gap:7px}
+  .research-workspace .research-composer-hint{display:none}
+  .research-workspace .research-upload,.research-workspace .send-btn{min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){.research-workspace .rendered-answer.is-streaming:after{animation:none;opacity:.65}}
 </style>

@@ -224,10 +224,16 @@ export const listResearchConversations = (offset) =>
 export const getResearchHistory = (id, offset = 0) =>
   aiRequest.get(`/research/conversations/${id}`, { params: { offset } })
 
-export const submitResearchTurn = (data) => aiRequest.post('/research/runs', data, { timeout: 60000 })
+export const submitResearchTurn = (data, onUploadProgress) => aiRequest.post('/research/runs', data, {
+  timeout: 180000,
+  onUploadProgress
+})
 
 export const getResearchRun = (id, signal) =>
   aiRequest.get(`/research/runs/${id}`, { signal })
+
+export const cancelResearchRun = (id) =>
+  aiRequest.post(`/research/runs/${id}/cancel`)
 
 export const streamResearchRun = async (id, { signal, onRun }) => {
   const response = await fetch(`/api/ai/research/runs/${id}/events`, {

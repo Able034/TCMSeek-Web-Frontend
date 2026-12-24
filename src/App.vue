@@ -64,6 +64,9 @@ onBeforeUnmount(() => {
   padding-top: 80px;
 }
 
+.main-content:has(.agent-page) { min-height: 0; }
+.main-content:has(.agent-page) + .footer { display: none; }
+
 .footer {
   background: linear-gradient(135deg, #1a5f4a 0%, #2d8659 100%);
   color: white;

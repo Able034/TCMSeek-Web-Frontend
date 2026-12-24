@@ -181,9 +181,7 @@ const handleLogin = async () => {
       
       // 跳转到首页或之前的页面
       const redirect = router.currentRoute.value.query.redirect || '/'
-      setTimeout(() => {
-        router.push(redirect)
-      }, 500)
+      await router.replace(typeof redirect === 'string' && /^\/(?!\/)/.test(redirect) ? redirect : '/')
     }
     // if (response.code === 500) {
     //   ElMessage.error(response.message )

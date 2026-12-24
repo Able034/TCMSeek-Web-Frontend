@@ -166,7 +166,7 @@ defineExpose({
   border-radius: 12px;
   padding: 25px 20px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   background: white;
   min-height: 140px;
   display: flex;
@@ -245,7 +245,7 @@ defineExpose({
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   text-transform: uppercase;
 }
 
@@ -323,7 +323,3 @@ defineExpose({
   background: #1a5f4a;
 }
 </style>
-
-
-
-
