@@ -84,4 +84,7 @@ sql/
 *.gz
 
 # Deployment-only local files
-docker/
+docker/*
+!docker/nginx.conf
+!deploy/production/README.md
+qa/
