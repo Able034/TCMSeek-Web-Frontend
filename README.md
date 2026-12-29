@@ -6,7 +6,7 @@ TCMSeek Web Frontend is the Vue 3 front-end application for the TCMSeek platform
 
 ## Demo
 
-Demo link: [http://120.79.220.11/#/](http://120.79.220.11/#/)
+Demo link: [https://tcmseek.ai-tcm.cn/#/](http://120.79.220.11/#/)
 
 ## Related Repositories
 

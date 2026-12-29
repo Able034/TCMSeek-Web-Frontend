@@ -2,7 +2,7 @@
 
 ## 演示地址
 
-演示链接：[http://120.79.220.11/#/](http://120.79.220.11/#/)
+演示链接：[https://tcmseek.ai-tcm.cn/#/](http://120.79.220.11/#/)
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
