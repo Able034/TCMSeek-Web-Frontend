@@ -959,141 +959,78 @@ export default {
   
   help: {
     title: 'Help Center',
-    subtitle: 'Website Guide & Laboratory Information',
-    
-    quickNav: {
-      title: 'Quick Navigation'
-    },
-    
-    about: {
-      title: 'About TCMSeek',
-      description: 'TCMSeek is a professional academic free Traditional Chinese Medicine (TCM) knowledge graph platform, dedicated to combining traditional TCM knowledge with modern artificial intelligence technology, providing researchers, healthcare workers, students, and TCM enthusiasts with a comprehensive platform integrating knowledge inquiry, intelligent Q&A, and knowledge graph visualization.',
-      mission: 'Our Mission',
-      missionDesc: 'Promote the digitization and intelligentization of TCM knowledge, and advance TCM modernization research',
-      vision: 'Our Vision',
-      visionDesc: 'Build the world\'s leading TCM knowledge graph and intelligent service platform'
-    },
-    
-    usage: {
-      title: 'User Guide',
-      home: {
-        title: 'Home',
-        desc: 'The homepage showcases the core functions and features of TCMSeek, including the intelligent Q&A system, knowledge graph, TCM database, etc. You can quickly learn about the platform functions and access each module through navigation.'
-      },
-      model: {
-        title: 'AI Model Q&A',
-        desc: 'The Q&A is powered by Neo4j knowledge graph + DeepSeek and offers two modes:',
-        academic: 'Academic Mode: Combines graph queries with LLM reasoning to deliver traceable, professional answers with multi-turn context.',
-        general: 'General Mode: Suitable for general users, providing easy-to-understand knowledge popularization',
-        howto: 'How to use: Select the Q&A mode, enter your question in the input box, and click send to get AI answers. You can also click on quick questions to start a conversation quickly.'
+    search: 'Search guides and FAQs',
+    clear: 'Clear search',
+    empty: 'No matching guides or questions',
+    tutorials: 'Guides',
+    open: 'Open {page}',
+    login: 'Sign-in required',
+    guides: {
+      medicine: {
+        title: 'Look up an herb',
+        steps: ['Select the Herbs category.', 'Enter “人参” (ginseng) and click Search.', 'Click the herb name to see its properties and related records.']
       },
       graph: {
-        title: 'Knowledge Graph',
-        desc: 'The knowledge graph module visualizes the relationships between herbs, formulas, compounds, and target genes.',
-        howto: 'How to use:',
-        step1: '1. Enter the item you want to query in the search box (e.g., herb name, formula name, etc.)',
-        step2: '2. Select the query category (Herb/Formula/Compound/Gene)',
-        step3: '3. Click the search button',
-        step4: '4. Use the relation filter to select the types of associations to display',
-        step5: '5. View the relationships between the central node and surrounding nodes'
+        title: 'Find formulas linked to an herb',
+        steps: ['Select Herb, enter “人参” and pick a suggestion.', 'Select Formula in the filters and click Search.', 'Click a node for details. Double-click another node to center the graph on it.']
       },
-      medicine: {
-        title: 'TCM Database',
-        desc: 'The TCM database contains detailed academic information on a large number of herbs and classic formulas.',
-        howto: 'How to use:',
-        step1: '1. Switch tabs to select herbs or formulas',
-        step2: '2. Use the search box to quickly find specific herbs or formulas',
-        step3: '3. Browse the table to view basic information',
-        step4: '4. Click the "View Details" button to view complete academic information'
+      structure: {
+        title: 'Find a compound by structure',
+        steps: ['Draw a molecule in the editor.', 'Choose an exact, substructure or similarity search.', 'Search for compounds and open a match in the results table.']
+      },
+      model: {
+        title: 'Ask the AI model',
+        steps: ['Choose Academic Mode for research or General Mode for plain explanations.', 'Ask “Which herbs are in Si Jun Zi Tang?” and send.', 'Ask a follow-up or reopen a previous conversation from the history.']
+      },
+      agent: {
+        title: 'Review a paper with an agent',
+        steps: ['Choose a research agent to open its workspace.', 'Drop in a paper and ask “Summarize the methods and main findings.”', 'Click Send to track progress and read the result in the chat.']
+      },
+      cases: {
+        title: 'Look up a medical case',
+        steps: ['Enter a keyword in the Medical Case Database.', 'Click Search and compare diagnoses and symptoms.', 'Click a case ID to open the full record.']
+      },
+      enrichment: {
+        title: 'Explore gene enrichment',
+        steps: ['Paste one gene per line or load the example.', 'Choose a gene set library and start the analysis.', 'Review the enriched terms and download the results.']
+      },
+      ppi: {
+        title: 'Find PPI hub proteins',
+        steps: ['Enter genes manually or search by compound or disease.', 'Check the gene list and start the analysis.', 'Review the enriched terms or download the results.']
+      },
+      target: {
+        title: 'Run a target prediction',
+        steps: ['Sign in to WeMol if prompted and upload one SDF file.', 'Select a reference database and submit the job.', 'Fetch the results when the job is complete.']
       }
     },
-    
     faq: {
-      title: 'FAQ',
-      q1: {
-        question: 'Is the website free to use?',
-        answer: 'Yes, TCMSeek is completely free and open to all users. We are committed to promoting the popularization and dissemination of TCM knowledge.'
+      title: 'Frequently asked questions',
+      login: {
+        question: 'Which features require sign-in?',
+        answer: 'Sign in to use the AI Model, Agent or Target Prediction. To create an account, register on the login page and verify your email.'
       },
-      q2: {
-        question: 'Are the data sources reliable?',
-        answer: 'Our data comes from authoritative TCM classics, modern research literature, and official pharmacopoeias to ensure the accuracy and authority of information.'
+      graph: {
+        question: 'Why is Search disabled in the knowledge graph?',
+        answer: 'Pick a suggestion from the list and select at least one relationship. If you edit the keyword, pick a suggestion again.'
       },
-      q3: {
-        question: 'Can AI answers be used as medical advice?',
-        answer: 'The information provided by this website is for learning and research reference only and cannot replace professional medical advice. If you have health problems, please consult a professional healthcare provider.'
+      files: {
+        question: 'What are the agent attachment limits?',
+        answer: 'Attach up to 8 files per message, with a limit of 20 MiB per file and 80 MiB in total.'
       },
-      q4: {
-        question: 'How to switch languages?',
-        answer: 'Click the language icon in the upper right corner of the navigation bar to select Chinese, English, or bilingual mode.'
+      export: {
+        question: 'How do I export data?',
+        answer: 'Use Export Excel in the knowledge graph. For Enrichment Analysis or PPI Hub Proteins, download the results after the analysis finishes.'
       },
-      q5: {
-        question: 'Can I download data?',
-        answer: ''
+      settings: {
+        question: 'How do I change the language or appearance?',
+        answer: 'Choose English or Chinese from the language menu. Open the palette to change display mode, visual style or color. Preferences are saved in this browser only.'
       }
     },
-    
-    lab: {
-      title: 'Laboratory Information',
-      name: 'TCM Intelligent Research Laboratory',
-      nameEn: 'TCM Intelligent Research Laboratory',
-      intro: 'This project is developed and maintained by the TCM Intelligent Research Laboratory. The laboratory focuses on TCM informatization and intelligentization research, dedicated to applying modern technologies such as artificial intelligence, big data, and knowledge graphs to the field of TCM to promote the modernization of TCM.',
-      
-      research: {
-        title: 'Research Directions',
-        direction1: 'Construction and application of TCM knowledge graphs',
-        direction2: 'Development of TCM large language models',
-        direction3: 'TCM data mining and analysis',
-        direction4: 'TCM clinical decision support systems',
-        direction5: 'Intelligent analysis of TCM formula compatibility patterns'
-      },
-      
-      team: {
-        title: 'Team Introduction',
-        desc: 'The laboratory has an interdisciplinary team composed of TCM experts, artificial intelligence researchers, and software engineers, with members from well-known universities and research institutions at home and abroad.'
-      },
-      
-      achievements: {
-        title: 'Main Achievements',
-        achievement1: 'Constructed a knowledge graph containing 10,000+ herbs and 5,000+ formulas',
-        achievement2: 'Developed an intelligent TCM Q&A system based on large language models',
-        achievement3: 'Published multiple SCI/EI academic papers',
-        achievement4: 'Obtained multiple software copyrights and patents'
-      },
-      
-      contact: {
-        title: 'Contact Us',
-        email: 'Email',
-        emailValue: 'contact@tcmseek.edu.cn',
-        address: 'Address',
-        addressValue: '',
-        website: 'Lab Website',
-        websiteValue: '',
-        github: 'GitHub',
-        githubValue: ''
-      }
-    },
-    
-    tech: {
-      title: 'Technology Stack',
-      frontend: 'Frontend',
-      frontendList: 'Vue 3 + Vite + Element Plus + Vue Router + Vue I18n',
-      backend: 'Backend',
-      backendList: '',
-      ai: 'AI Technology',
-      aiList: 'Large Language Models + Knowledge Graph + Natural Language Processing'
-    },
-    
-    disclaimer: {
-      title: 'Disclaimer',
-      content: 'All information provided on this website is for learning, research, and reference purposes only and does not constitute any medical advice or diagnostic basis. When using the information on this website, users should exercise caution and consult professional healthcare providers when necessary. This website is not responsible for any direct or indirect losses caused by the use of information on this website.'
-    },
-    
-    version: {
-      title: 'Version Information',
-      current: 'Current Version',
-      currentValue: 'v1.0.0 (Prototype)',
-      updateDate: 'Update Date',
-      updateDateValue: 'November 1, 2025'
+    about: {
+      title: 'About TCMSeek',
+      description: 'TCMSeek is Shantou University’s research platform for traditional Chinese medicine. It offers data search, knowledge graphs and AI chat.',
+      notice: 'For study and research only. Do not use this content for diagnosis or treatment.',
+      contact: 'Email'
     }
   },
 
