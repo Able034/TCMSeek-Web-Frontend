@@ -20,19 +20,29 @@
             </router-link>
           </div>
         </div>
-        <div class="hero-illustration">
-          <div class="floating-card card-1">
-            <el-icon><GoodsFilled /></el-icon>
+        <div class="hero-illustration" aria-hidden="true">
+          <ResearchFigure v-if="visualStyle === 'linear'" variant="orbit" />
+          <div v-else-if="visualStyle === 'dashboard'" class="instrument-panels">
+            <div class="instrument-trace"><ResearchFigure variant="wave" /></div>
+            <div class="instrument-bars">
+              <i v-for="(height, i) in [34, 57, 43, 68, 87, 66, 39, 48, 27, 55, 74, 92, 70, 47]" :key="i" :style="{ height: height + '%' }"></i>
+            </div>
+            <div class="instrument-gauge"></div>
           </div>
-          <div class="floating-card card-2">
-            <el-icon><Reading /></el-icon>
-          </div>
-          <div class="floating-card card-3">
-            <el-icon><Cpu /></el-icon>
-          </div>
-          <div class="floating-card card-4">
-            <el-icon><Share /></el-icon>
-          </div>
+          <template v-else>
+            <div class="floating-card card-1">
+              <el-icon><GoodsFilled /></el-icon>
+            </div>
+            <div class="floating-card card-2">
+              <el-icon><Reading /></el-icon>
+            </div>
+            <div class="floating-card card-3">
+              <el-icon><Cpu /></el-icon>
+            </div>
+            <div class="floating-card card-4">
+              <el-icon><Share /></el-icon>
+            </div>
+          </template>
         </div>
       </div>
     </section>
@@ -117,7 +127,11 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useTheme } from '@/composables/useTheme'
+import ResearchFigure from '@/components/ResearchFigure.vue'
 import { Promotion, Share, GoodsFilled, Reading, Cpu, ChatLineRound, Search, DataAnalysis, Document, School, SetUp, Star, FirstAidKit } from '@element-plus/icons-vue'
+
+const { visualStyle } = useTheme()
 
 // 统计数据的目标值
 const targetHerbs = 10000
@@ -304,6 +318,49 @@ onBeforeUnmount(() => {
 .hero-illustration {
   position: relative;
   height: 400px;
+}
+
+/* 仪表盘风格的装饰图只使用图形，不显示虚构的研究指标。 */
+.instrument-panels {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  grid-template-rows: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 12px;
+  height: 100%;
+  --plot-grid: #acbdd114;
+}
+
+.instrument-panels > div {
+  border: 1px solid #3a4859;
+  border-radius: 6px;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--plot-grid) 1px, transparent 1px) 0 0 / 100% 20%,
+    linear-gradient(90deg, var(--plot-grid) 1px, transparent 1px) 0 0 / 10% 100%, #19232f;
+}
+
+.instrument-trace { grid-column: 1 / -1; }
+.instrument-trace .research-figure {
+  --figure-main: #60e4ce;
+  --figure-cool: #6fa4ff;
+  --figure-warm: #fbb960;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: none;
+}
+
+.instrument-bars { display: flex; align-items: end; gap: 3%; padding: 14px 18px; }
+.instrument-bars i { flex: 1; background: #7eacf5; border-radius: 2px 2px 0 0; }
+.instrument-bars i:nth-child(3n) { background: #64d6bb; }
+.instrument-gauge { display: grid; place-items: center; }
+.instrument-gauge::before {
+  content: '';
+  width: 104px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(#64d6bb 0 39%, transparent 39% 40%, #7eacf5 40% 73%, transparent 73% 74%, #ffbc71 74% 99%, transparent 99%);
+  mask: radial-gradient(closest-side, transparent 64%, black 66%);
 }
 
 .floating-card {

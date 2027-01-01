@@ -7,7 +7,9 @@
     <meta name="color-scheme" content="light dark">
     <script>
       try {
-        const mode = localStorage.getItem('tcmseek-display-mode')
+        const mode = localStorage.getItem('tcmseek-visual-style') === 'linear'
+          ? localStorage.getItem('tcmseek-linear-mode') || 'dark'
+          : localStorage.getItem('tcmseek-display-mode')
         if (mode === 'light' || mode === 'dark') {
           document.querySelector('meta[name="color-scheme"]').content = mode
         }

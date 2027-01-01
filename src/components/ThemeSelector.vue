@@ -151,7 +151,7 @@ button:focus-visible, input:focus-visible + span {
   position: absolute;
   top: calc(100% + 26px);
   right: 0;
-  width: min(370px, calc(100vw - 32px));
+  width: min(388px, calc(100vw - 32px));
   max-height: calc(100vh - 104px);
   max-height: calc(100dvh - 104px);
   overflow-y: auto;
@@ -219,6 +219,7 @@ input:checked + .mode {
 }
 
 .styles { gap: 8px; }
+.style-option { overflow-wrap: anywhere; }
 
 .style-option {
   display: grid;
@@ -296,6 +297,41 @@ input:checked + .style-option {
 .cel::before { background: var(--theme-solid); }
 .cel::before, .cel::after {
   box-shadow: 0 0 0 1.5px var(--theme-ink), 2px 2px 0 1.5px var(--theme-ink);
+}
+
+.linear::before {
+  background: radial-gradient(at 30% 30%, #b6b9ff, #6869d6 42%, #202032 80%);
+}
+.linear::after {
+  color: #dfdffc;
+  background-color: #1b1b20;
+  border: 1px solid #494950;
+  box-shadow: 0 3px 6px #0003;
+}
+.dashboard::before {
+  width: 36px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #3fc5a8 45%, #202932 45% 50%, #ffd778 50%) center 5px / 26px 4px no-repeat #202932;
+}
+.dashboard::after {
+  border-radius: 3px;
+  background:
+    linear-gradient(#69b9ff 0 0) 6px 11px / 4px 7px no-repeat,
+    linear-gradient(#5bc79e 0 0) 13px 5px / 4px 13px no-repeat,
+    linear-gradient(#f4b062 0 0) 20px 9px / 4px 9px no-repeat,
+    linear-gradient(#a79aff 0 0) 27px 7px / 4px 11px no-repeat #2c3641;
+  box-shadow: 0 0 0 1px #87919e;
+}
+.glassmorphism::before {
+  background: linear-gradient(130deg, #ffb5d9, #7956ed 70%);
+  box-shadow: -21px 6px 0 -3px #34c5e9;
+}
+.glassmorphism::after {
+  color: white;
+  background: linear-gradient(145deg, #ffffffb8, #f4eaff22);
+  border: 1px solid #fffc;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 5px 8px #563f922b;
 }
 
 .palettes {

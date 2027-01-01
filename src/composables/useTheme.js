@@ -1,7 +1,8 @@
-import { readonly, ref } from 'vue'
+import { computed, readonly, ref } from 'vue'
 
 const themeKey = 'tcmseek-theme'
 const modeKey = 'tcmseek-display-mode'
+const linearModeKey = 'tcmseek-linear-mode'
 const styleKey = 'tcmseek-visual-style'
 const palettes = {
   classic: ['herbal', 'porcelain', 'perilla', 'agarwood', 'cinnabar', 'ink'],
@@ -9,13 +10,16 @@ const palettes = {
 }
 const themes = Object.values(palettes).flat()
 const displayModes = ['light', 'dark', 'system']
-const visualStyles = ['default', 'glass', 'cel']
+const visualStyles = ['default', 'glass', 'cel', 'linear', 'dashboard', 'glassmorphism']
 const defaultTheme = 'herbal'
 const defaultMode = 'system'
 const defaultStyle = 'default'
 const currentTheme = ref(defaultTheme)
-const displayMode = ref(defaultMode)
 const visualStyle = ref(defaultStyle)
+// Linear 首次使用深色，单独记忆明暗，不覆盖其他风格的显示模式。
+const baseMode = ref(defaultMode)
+const linearMode = ref('dark')
+const displayMode = computed(() => visualStyle.value === 'linear' ? linearMode.value : baseMode.value)
 const isDark = ref(false)
 let darkQuery
 
@@ -45,7 +49,8 @@ function applyMode() {
 // 在 Vue 挂载之前恢复偏好。系统变化只影响实际显示，不覆盖用户选择。
 export function initTheme() {
   currentTheme.value = loadPreference(themeKey, themes, defaultTheme)
-  displayMode.value = loadPreference(modeKey, displayModes, defaultMode)
+  baseMode.value = loadPreference(modeKey, displayModes, defaultMode)
+  linearMode.value = loadPreference(linearModeKey, displayModes, 'dark')
   visualStyle.value = loadPreference(styleKey, visualStyles, defaultStyle)
   document.documentElement.dataset.theme = currentTheme.value
   document.documentElement.dataset.visualStyle = visualStyle.value
@@ -58,23 +63,29 @@ if (import.meta.hot) {
   import.meta.hot.dispose(() => darkQuery?.removeEventListener?.('change', applyMode))
 }
 
-function changeAppearance({ theme, mode, style }) {
+function changeAppearance({ theme, mode, style, reset = false }) {
   const update = () => {
     if (themes.includes(theme) && theme !== currentTheme.value) {
       currentTheme.value = theme
       document.documentElement.dataset.theme = theme
       savePreference(themeKey, theme)
     }
-    if (displayModes.includes(mode) && mode !== displayMode.value) {
-      displayMode.value = mode
-      applyMode()
-      savePreference(modeKey, mode)
-    }
     if (visualStyles.includes(style) && style !== visualStyle.value) {
       visualStyle.value = style
       document.documentElement.dataset.visualStyle = style
       savePreference(styleKey, style)
     }
+    if (reset && linearMode.value !== 'dark') {
+      linearMode.value = 'dark'
+      savePreference(linearModeKey, 'dark')
+    }
+    if (displayModes.includes(mode) && mode !== displayMode.value) {
+      const linear = visualStyle.value === 'linear'
+      const activeMode = linear ? linearMode : baseMode
+      activeMode.value = mode
+      savePreference(linear ? linearModeKey : modeKey, mode)
+    }
+    applyMode()
   }
 
   if (document.startViewTransition && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
@@ -96,6 +107,6 @@ export function useTheme() {
     setTheme: theme => changeAppearance({ theme }),
     setDisplayMode: mode => changeAppearance({ mode }),
     setVisualStyle: style => changeAppearance({ style }),
-    resetAppearance: () => changeAppearance({ theme: defaultTheme, mode: defaultMode, style: defaultStyle })
+    resetAppearance: () => changeAppearance({ theme: defaultTheme, mode: defaultMode, style: defaultStyle, reset: true })
   }
 }

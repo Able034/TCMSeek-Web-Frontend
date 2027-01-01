@@ -47,8 +47,102 @@ html.dark[data-visual-style="cel"] {
   html.dark[data-visual-style="cel"] { --panel-edge: var(--theme-light); }
 }
 
+/* 科研界面：中性底色与低对比边线，保留用户配色作为交互强调色。 */
+html[data-visual-style="linear"] {
+  --el-bg-color-page: #f7f8fa;
+  --theme-ink: #17181c;
+  --theme-text: #42454f;
+  --theme-muted: #656a77;
+  --theme-line: #e1e3e9;
+  --theme-bg: #f3f4f7;
+  --panel-fill: var(--el-bg-color);
+  --panel-shadow: inset 0 0 0 1px var(--theme-line), 0 2px 4px #080b1406;
+  --panel-radius: 12px;
+  --hero-text: var(--theme-ink);
+  --theme-hero: radial-gradient(ellipse at 76% 40%, rgba(var(--theme-rgb), .1), transparent 48%), var(--el-bg-color-page);
+}
+
+html.dark[data-visual-style="linear"] {
+  --el-bg-color-page: #0a0b0e;
+  --el-bg-color: #131417;
+  --el-bg-color-overlay: #1a1b20;
+  --el-fill-color: #292a30;
+  --el-fill-color-light: #222329;
+  --el-fill-color-lighter: #1b1c21;
+  --el-fill-color-extra-light: #17181e;
+  --el-border-color: #3d3e46;
+  --el-border-color-light: #303038;
+  --el-border-color-lighter: #282930;
+  --theme-bg: #1e1f24;
+  --theme-line: #2b2c32;
+  --theme-ink: #f4f4f6;
+  --theme-text: #c3c4cc;
+  --theme-muted: #a2a3ae;
+  --theme-glass: #16171bfa;
+  --panel-fill: linear-gradient(155deg, #ffffff05, transparent 60%), var(--el-bg-color);
+  --panel-shadow: inset 0 0 0 1px var(--theme-line), inset 0 2px #ffffff08, 0 4px 14px #0002;
+}
+
+/* 实验仪表盘：紧凑的平面板、细网格和对齐的数字。 */
+html[data-visual-style="dashboard"] {
+  --panel-fill: var(--el-bg-color);
+  --panel-shadow: inset 0 0 0 1px var(--el-border-color-light);
+  --panel-radius: 5px;
+  --theme-line: var(--el-border-color-light);
+  --theme-hero: linear-gradient(112deg, #131d29, #192533 68%, #111b26);
+  --hero-text: #f1f5ff;
+  --theme-gradient: linear-gradient(var(--theme-solid), var(--theme-solid));
+  --lab-accent: #0ba383;
+  --lab-grid: color-mix(in srgb, var(--el-text-color-secondary) 12%, transparent);
+}
+
+html.dark[data-visual-style="dashboard"] {
+  --el-bg-color-page: #101319;
+  --el-bg-color: #191d24;
+  --el-bg-color-overlay: #20252e;
+  --lab-accent: #47ceb0;
+}
+
+/* 玻璃拟态比雾透玻璃使用更明显的双色光斑、折射高光和浮起的透明面板。 */
+html[data-visual-style="glassmorphism"] {
+  --prism-sky: #d4edff;
+  --prism-lilac: #ccb9ff;
+  --prism-peach: #ffc1da;
+  --prism-mint: #7cecd7;
+  --glass-edge: #ffffffcf;
+  --glass-shine: #ffffff69;
+  --glass-tint: var(--el-bg-color);
+  --glass-overlay: var(--el-bg-color-overlay);
+  --glass-blur: none;
+  --panel-fill: linear-gradient(130deg, var(--glass-shine), transparent 70%), var(--glass-tint);
+  --panel-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 2px 2px var(--glass-shine), 0 14px 40px #4136851f;
+  --panel-radius: 22px;
+  --theme-hero: linear-gradient(135deg, var(--prism-mint), var(--prism-lilac));
+  --hero-text: var(--theme-ink);
+}
+
+html.dark[data-visual-style="glassmorphism"] {
+  --prism-sky: #101931;
+  --prism-lilac: #553f99;
+  --prism-peach: #803659;
+  --prism-mint: #086770;
+  --glass-edge: #ffffff3d;
+  --glass-shine: #ffffff15;
+  --panel-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 2px 3px var(--glass-shine), 0 18px 45px #0206184f;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, white, transparent)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    html[data-visual-style="glassmorphism"] {
+      --glass-blur: blur(24px) saturate(150%);
+      --glass-tint: color-mix(in srgb, var(--el-bg-color) 48%, transparent);
+      --glass-overlay: color-mix(in srgb, var(--el-bg-color-overlay) 82%, transparent);
+    }
+  }
+}
+
 /* 共用同一组承载内容的面板；不改变图表、表格单元格和状态标签的配色。 */
-html:is([data-visual-style="glass"], [data-visual-style="cel"]) :is(
+html:where([data-visual-style]):not([data-visual-style="default"]) :is(
   .main-content .card, .el-card, .agent-card, .qa-container, .anchor-card, .graph-panel,
   .editor-card, .options-card, .examples-card, .results-card, .reactome-card, .academic-table-wrapper,
   .home .stat-card, .theme-panel, .modal-container, .login-card, .register-card,
@@ -61,23 +155,23 @@ html:is([data-visual-style="glass"], [data-visual-style="cel"]) :is(
 }
 
 /* 让页面背景透到内容区，不改写组件内部同名的背景变量。 */
-html:is([data-visual-style="glass"], [data-visual-style="cel"]) .main-content > :is(
+html:where([data-visual-style]):not([data-visual-style="default"]) .main-content > :is(
   .structure-page, .agent-page, .knowledge-graph-page, [class$="-detail-page"]
 ),
-html:is([data-visual-style="glass"], [data-visual-style="cel"]) .home :is(.features, .statistics) {
+html:where([data-visual-style]):not([data-visual-style="default"]) .home :is(.features, .statistics) {
   background: transparent;
 }
 
-/* 两种插画共用同一构图，留出漂浮动画和投影的空间。 */
-html:is([data-visual-style="glass"], [data-visual-style="cel"]) .hero-illustration .card-2 {
+/* 图标插画留出漂浮动画和投影的空间。 */
+html:is([data-visual-style="glass"], [data-visual-style="cel"], [data-visual-style="glassmorphism"]) .hero-illustration .card-2 {
   top: 66px;
 }
 
-html:is([data-visual-style="glass"], [data-visual-style="cel"]) .hero-illustration .card-3 {
+html:is([data-visual-style="glass"], [data-visual-style="cel"], [data-visual-style="glassmorphism"]) .hero-illustration .card-3 {
   bottom: 72px;
 }
 
-html:is([data-visual-style="glass"], [data-visual-style="cel"]) .hero-illustration::before {
+html:is([data-visual-style="glass"], [data-visual-style="cel"], [data-visual-style="glassmorphism"]) .hero-illustration::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -98,12 +192,12 @@ html[data-visual-style="glass"] body {
 }
 
 /* 模糊放在导航栏底层，避免形成隔离层，令下拉面板仍能模糊其背后的页面。 */
-html[data-visual-style="glass"] .navbar {
+html:is([data-visual-style="glass"], [data-visual-style="glassmorphism"]) .navbar {
   background: transparent;
   box-shadow: 0 3px 20px rgb(0 0 0 / 7%);
 }
 
-html[data-visual-style="glass"] .navbar::before {
+html:is([data-visual-style="glass"], [data-visual-style="glassmorphism"]) .navbar::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -111,8 +205,8 @@ html[data-visual-style="glass"] .navbar::before {
   border-bottom: 1px solid var(--glass-edge);
 }
 
-html[data-visual-style="glass"] .navbar::before,
-html[data-visual-style="glass"] :is(
+html:is([data-visual-style="glass"], [data-visual-style="glassmorphism"]) .navbar::before,
+html:is([data-visual-style="glass"], [data-visual-style="glassmorphism"]) :is(
   .theme-panel, .modal-container, .login-card, .register-card, .anchor-card,
   .el-dialog, .el-message-box, .nav-menu.mobile-menu-open, .el-popper.site-dropdown, .el-popper.research-dropdown
 ) {
@@ -121,11 +215,11 @@ html[data-visual-style="glass"] :is(
   backdrop-filter: var(--glass-blur);
 }
 
-html[data-visual-style="glass"] :is(.site-dropdown, .research-dropdown) .el-dropdown-menu {
+html:is([data-visual-style="glass"], [data-visual-style="glassmorphism"]) :is(.site-dropdown, .research-dropdown) .el-dropdown-menu {
   background: transparent;
 }
 
-html[data-visual-style="glass"] .navbar .theme-panel {
+html:is([data-visual-style="glass"], [data-visual-style="glassmorphism"]) .navbar .theme-panel {
   box-shadow: inset 0 0 0 1px var(--glass-edge), 0 16px 44px rgb(0 0 0 / 18%);
 }
 
@@ -243,4 +337,152 @@ html[data-visual-style="cel"] .theme-panel .modes {
     transform: translate(2px, 2px);
     box-shadow: 0 0 0 2px var(--panel-edge);
   }
+}
+
+/* 科研极简与实验仪表盘减少大面积渐变和悬浮位移。 */
+html:is([data-visual-style="linear"], [data-visual-style="dashboard"]) .navbar {
+  box-shadow: inset 0 -1px var(--theme-line);
+}
+
+html:is([data-visual-style="linear"], [data-visual-style="dashboard"]) :is(.navbar .nav-link, .btn, .main-content .card, .tab-btn):hover {
+  transform: none;
+}
+
+html:is([data-visual-style="linear"], [data-visual-style="dashboard"]) :is(.theme-panel, .el-dialog, .el-message-box, .nav-menu.mobile-menu-open) {
+  background: var(--el-bg-color-overlay);
+  box-shadow: inset 0 0 0 1px var(--theme-line), 0 14px 42px #0003;
+}
+
+html:is([data-visual-style="linear"], [data-visual-style="dashboard"]) :is(.footer, .home .cta) {
+  background: var(--el-bg-color);
+  border-top: 1px solid var(--theme-line);
+  color: var(--theme-text);
+}
+
+html:is([data-visual-style="linear"], [data-visual-style="dashboard"]) .home .cta h2 {
+  color: var(--theme-ink);
+}
+
+html[data-visual-style="linear"] .navbar .nav-link.active {
+  color: var(--theme-ink);
+  background: var(--el-fill-color-light);
+  box-shadow: inset 0 0 0 1px var(--theme-line);
+}
+
+html[data-visual-style="linear"] :is(.btn, .nav-link, .tab-btn, .mode-btn, .send-btn, .el-button:not(.is-circle, .is-round)) {
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+html[data-visual-style="linear"] :is(.btn-primary, .login-btn, .tab-btn.active, .send-btn) {
+  box-shadow: inset 0 1px 1px #ffffff38, inset 0 0 0 1px #ffffff15, 0 2px 4px #0002;
+}
+
+html[data-visual-style="linear"] .home .hero::before {
+  background: linear-gradient(115deg, transparent 54%, #9799fc0e, transparent 82%);
+  border-bottom: 1px solid var(--theme-line);
+}
+
+html[data-visual-style="linear"] .home .hero-title {
+  text-shadow: none;
+  letter-spacing: -.045em;
+}
+
+html[data-visual-style="linear"] .hero-illustration .research-figure {
+  width: 100%;
+  height: 100%;
+  background: none;
+  mask-image: radial-gradient(ellipse, black 52%, transparent 75%);
+}
+
+html[data-visual-style="linear"] :is(.home .hero-description, .help-container .answers p) { color: var(--theme-muted); }
+html[data-visual-style="linear"] .home .section-title { color: var(--theme-ink); }
+
+html[data-visual-style="dashboard"] body {
+  background:
+    linear-gradient(to right, var(--lab-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(var(--lab-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--el-bg-color-page);
+}
+
+html[data-visual-style="dashboard"] :is(.nav-link, .btn, .tab-btn, .mode-btn, .help-search, .search-input, .send-btn, .el-button:not(.is-circle, .is-round)) {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+html[data-visual-style="dashboard"] .navbar .nav-link.active {
+  color: var(--theme-dark);
+  background: var(--theme-soft);
+  box-shadow: inset 0 -3px var(--theme-primary);
+}
+
+html[data-visual-style="dashboard"] :is(.academic-table, .el-table, .stat-number, .pagination, .stats-container) {
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-visual-style="dashboard"] :is(.academic-table th, .academic-table td, .el-table .el-table__cell) {
+  padding-block: 9px;
+  border-inline-end: 1px solid var(--el-border-color-lighter);
+}
+
+html[data-visual-style="dashboard"] :is(.academic-table thead, .academic-table th, .el-table th.el-table__cell) {
+  background: var(--el-fill-color-light);
+  color: var(--theme-ink);
+}
+
+html[data-visual-style="dashboard"] :is(.feature-card, .home .stat-card, .main-content .guide, .main-content .answers, .graph-panel, .editor-card, .search-section.card) {
+  box-shadow: var(--panel-shadow), inset 0 3px var(--lab-accent);
+}
+
+html[data-visual-style="dashboard"] .home :is(.feature-card, .stat-card):nth-child(2),
+html[data-visual-style="dashboard"] .help-container .answers { --lab-accent: #6399e1; }
+html[data-visual-style="dashboard"] .home :is(.feature-card, .stat-card):nth-child(3) { --lab-accent: #e6a049; }
+html[data-visual-style="dashboard"] .home .feature-card:nth-child(4) { --lab-accent: #ad83df; }
+html[data-visual-style="dashboard"] .home .hero { padding: 54px 0; }
+html[data-visual-style="dashboard"] .home .hero::before { background: none; }
+html[data-visual-style="dashboard"] .home :is(.features, .statistics) { padding: 32px 0; }
+html[data-visual-style="dashboard"] .home :is(.stats-grid, .features-grid) { gap: 16px; }
+html[data-visual-style="dashboard"] .home .stat-card { text-align: left; }
+html[data-visual-style="dashboard"] .home .section-title { text-align: left; font-size: 26px; margin-bottom: 18px; }
+html[data-visual-style="dashboard"] .help-container .topics { padding-top: 3px; }
+html[data-visual-style="dashboard"] .help-container .topic { min-height: 50px; }
+html[data-visual-style="dashboard"] .help-container summary { padding-block: 13px; }
+
+html[data-visual-style="glassmorphism"] body {
+  background:
+    radial-gradient(ellipse 48% 70% at 100% 4%, var(--prism-lilac), transparent 92%),
+    radial-gradient(ellipse 50% 65% at 5% 36%, var(--prism-mint), transparent 97%),
+    radial-gradient(ellipse 72% 64% at 67% 108%, var(--prism-peach), transparent 100%),
+    var(--prism-sky);
+  background-attachment: fixed;
+}
+
+html[data-visual-style="glassmorphism"] :is(.main-content .guide, .main-content .answers, .main-content .search-section, .home .feature-card, .home .stat-card, .floating-card) {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+html[data-visual-style="glassmorphism"] .home .hero,
+html[data-visual-style="glassmorphism"] .home .hero::before { background: none; }
+html[data-visual-style="glassmorphism"] .home .hero-title { text-shadow: none; }
+html[data-visual-style="glassmorphism"] .hero-illustration::before {
+  background:
+    radial-gradient(ellipse at 30% 14%, #ffffffe8, transparent 24%),
+    radial-gradient(circle at 80% 75%, #b266f2, transparent 72%),
+    linear-gradient(135deg, #6bd5fe, #6a71eb 56%, #f2aac9);
+  box-shadow: inset 7px 8px 25px #fff9, inset -15px -28px 55px #983bd457, 0 24px 53px #32275e4d;
+}
+
+html[data-visual-style="glassmorphism"] .floating-card {
+  color: var(--theme-ink);
+  background: var(--panel-fill);
+  box-shadow: var(--panel-shadow);
+  border: 1px solid var(--glass-edge);
+  rotate: -8deg;
+}
+
+html[data-visual-style="glassmorphism"] .floating-card:nth-child(even) { rotate: 8deg; }
+html[data-visual-style="glassmorphism"] :is(.nav-link.active, .login-btn, .btn-primary, .tab-btn.active, .send-btn) {
+  border-radius: 999px;
+  box-shadow: inset 0 2px 3px #ffffff7a, inset 0 -2px 4px #0002, 0 6px 15px var(--theme-shadow);
 }

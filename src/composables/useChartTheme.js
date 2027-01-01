@@ -4,7 +4,7 @@ import { useTheme } from './useTheme.js'
 
 // Canvas 不继承 CSS 变量。仅更新已有组件的配色，不重新提交数据或覆盖图例选择、热图色阶。
 export function useChartTheme() {
-  const { currentTheme, isDark } = useTheme()
+  const { currentTheme, isDark, visualStyle } = useTheme()
   const charts = new Map()
 
   function applyColors(option) {
@@ -35,7 +35,7 @@ export function useChartTheme() {
     return option
   }
 
-  watch([currentTheme, isDark], () => {
+  watch([currentTheme, isDark, visualStyle], () => {
     for (const [chart, patch] of charts) {
       if (!chart.isDisposed()) chart.setOption(applyColors(patch))
     }

@@ -64,7 +64,7 @@ test('切换风格不更改原有配色或模式，刷新后恢复，重置后�
 
 test('所有配色、显示模式和视觉风格独立切换，系统变化只影响跟随系统模式', () => {
   initTheme()
-  assert.deepEqual(visualStyles, ['default', 'glass', 'cel'])
+  assert.deepEqual(visualStyles, ['default', 'glass', 'cel', 'linear', 'dashboard', 'glassmorphism'])
   for (const style of visualStyles) {
     setVisualStyle(style)
     for (const mode of displayModes) {
@@ -82,6 +82,21 @@ test('所有配色、显示模式和视觉风格独立切换，系统变化只�
       }
     }
   }
+})
+
+test('Linear 独立使用深色，切换风格时恢复原模式，重置后回到暗色起点', () => {
+  initTheme()
+  setDisplayMode('light')
+  setVisualStyle('linear')
+  checkAppearance('herbal', 'dark', true, 'linear')
+  setDisplayMode('system')
+  initTheme()
+  checkAppearance('herbal', 'system', false, 'linear')
+  setVisualStyle('dashboard')
+  checkAppearance('herbal', 'light', false, 'dashboard')
+  resetAppearance()
+  setVisualStyle('linear')
+  checkAppearance('herbal', 'dark', true, 'linear')
 })
 
 test('非法偏好回退到默认值，禁用存储时仍可在当前页面切换', () => {
