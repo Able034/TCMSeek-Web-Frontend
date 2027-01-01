@@ -82,9 +82,9 @@ onBeforeUnmount(() => {
 .answer-graph {
   margin: 12px 0 2px;
   padding: 10px;
-  border: 1px solid #dce7e1;
+  border: 1px solid var(--theme-line);
   border-radius: 8px;
-  background: #f7fbf9;
+  background: var(--theme-bg);
 }
 
 figcaption {
@@ -92,7 +92,7 @@ figcaption {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
 }
 
 .graph-canvas {
@@ -101,7 +101,7 @@ figcaption {
 }
 
 small {
-  color: #53665d;
+  color: var(--theme-text);
   font-size: 12px;
 }
 </style>

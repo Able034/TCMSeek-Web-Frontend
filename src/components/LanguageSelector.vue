@@ -141,7 +141,7 @@ defineExpose({
 .modal-title-cn {
   text-align: center;
   font-size: 28px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin: 0 0 8px 0;
   font-weight: 600;
 }
@@ -149,7 +149,7 @@ defineExpose({
 .modal-title-en {
   text-align: center;
   font-size: 22px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin: 0 0 40px 0;
   font-weight: 500;
 }
@@ -175,16 +175,16 @@ defineExpose({
 }
 
 .language-card:hover {
-  border-color: #2d8659;
+  border-color: var(--theme-primary);
   transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(45, 134, 89, 0.15);
+  box-shadow: 0 8px 20px rgba(var(--theme-rgb), 0.15);
 }
 
 .language-card.selected {
-  border-color: #2d8659;
-  background: linear-gradient(135deg, #f0f9f5 0%, #e8f5ef 100%);
+  border-color: var(--theme-primary);
+  background: var(--theme-wash);
   border-width: 3px;
-  box-shadow: 0 8px 20px rgba(45, 134, 89, 0.2);
+  box-shadow: 0 8px 20px rgba(var(--theme-rgb), 0.2);
   position: relative;
 }
 
@@ -195,7 +195,7 @@ defineExpose({
   right: 15px;
   width: 28px;
   height: 28px;
-  background: #2d8659;
+  background: var(--theme-primary);
   color: white;
   border-radius: 50%;
   display: flex;
@@ -207,7 +207,7 @@ defineExpose({
 
 .language-card h3 {
   font-size: 18px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin: 0 0 12px 0;
   font-weight: 600;
 }
@@ -238,7 +238,7 @@ defineExpose({
   width: 200px;
   margin: 0 auto;
   padding: 14px 32px;
-  background: #17a2b8;
+  background: var(--theme-primary);
   color: white;
   border: none;
   border-radius: 8px;
@@ -250,9 +250,9 @@ defineExpose({
 }
 
 .confirm-btn:hover:not(:disabled) {
-  background: #138496;
+  background: var(--theme-dark);
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(23, 162, 184, 0.3);
+  box-shadow: 0 6px 16px var(--theme-shadow);
 }
 
 .confirm-btn:disabled {
@@ -315,11 +315,11 @@ defineExpose({
 }
 
 .modal-container::-webkit-scrollbar-thumb {
-  background: #2d8659;
+  background: var(--theme-primary);
   border-radius: 10px;
 }
 
 .modal-container::-webkit-scrollbar-thumb:hover {
-  background: #1a5f4a;
+  background: var(--theme-dark);
 }
 </style>

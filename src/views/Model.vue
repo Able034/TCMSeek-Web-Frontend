@@ -140,7 +140,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 
 .page-header h1 {
   font-size: 48px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin-bottom: 15px;
   display: inline-flex;
   align-items: center;
@@ -170,7 +170,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 .info-icon {
   font-size: 48px;
   margin-bottom: 15px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .info-icon .el-icon {
@@ -179,7 +179,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 
 .info-card h3 {
   font-size: 22px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin-bottom: 10px;
 }
 
@@ -195,7 +195,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 .model-features h2 {
   text-align: center;
   font-size: 36px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin-bottom: 40px;
 }
 
@@ -211,7 +211,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
-  border-left: 4px solid #2d8659;
+  border-left: 4px solid var(--theme-primary);
 }
 
 .feature-item:hover {
@@ -222,14 +222,14 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 .feature-number {
   font-size: 36px;
   font-weight: 700;
-  color: #2d8659;
+  color: var(--theme-primary);
   margin-bottom: 15px;
   opacity: 0.3;
 }
 
 .feature-item h3 {
   font-size: 22px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin-bottom: 10px;
 }
 
@@ -245,7 +245,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 .use-cases h2 {
   text-align: center;
   font-size: 36px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin-bottom: 40px;
 }
 
@@ -263,13 +263,13 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 }
 
 .case-card:hover {
-  border-color: #2d8659;
+  border-color: var(--theme-primary);
   transform: translateY(-3px);
 }
 
 .case-card h3 {
   font-size: 20px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin-bottom: 12px;
   display: flex;
   align-items: center;

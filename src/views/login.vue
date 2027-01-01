@@ -247,7 +247,7 @@ if (rememberedAccount) {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg,#2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   z-index: 0;
 }
 
@@ -310,7 +310,7 @@ if (rememberedAccount) {
 
 .logo-icon {
   font-size: 50px;
-  color: #2d8659;
+  color: var(--theme-primary);
   animation: pulse 2s ease-in-out infinite;
 }
 
@@ -326,7 +326,7 @@ if (rememberedAccount) {
 .brand-title {
   font-size: 2.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -371,14 +371,14 @@ if (rememberedAccount) {
   height: 48px;
   font-size: 16px;
   font-weight: 600;
-  background: linear-gradient(135deg,#2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   border: none;
   transition: all 0.3s ease;
 }
 
 .login-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 10px 20px rgba(var(--theme-rgb), 0.4);
 }
 
 .login-btn:active {
@@ -404,14 +404,14 @@ if (rememberedAccount) {
 
 .footer-links .el-button {
   font-size: 14px;
-  color: #2d8659;
+  color: var(--theme-primary);
   display: flex;
   align-items: center;
   gap: 5px;
 }
 
 .footer-links .el-button:hover {
-  color: #1a5f4a;
+  color: var(--theme-dark);
 }
 
 .language-switch {
@@ -422,11 +422,11 @@ if (rememberedAccount) {
 
 .language-switch .el-button {
   font-size: 20px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .language-switch .el-button:hover {
-  color: #1a5f4a;
+  color: var(--theme-dark);
 }
 
 /* 响应式设计 */

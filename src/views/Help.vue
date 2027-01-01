@@ -374,7 +374,7 @@ import {
   text-align: center;
   margin-bottom: 40px;
   padding: 40px 20px;
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   border-radius: 10px;
   color: white;
 }
@@ -416,7 +416,7 @@ import {
 
 .card-header .el-icon {
   font-size: 1.5rem;
-  color: #409eff;
+  color: var(--theme-primary);
 }
 
 .section-desc {
@@ -440,7 +440,7 @@ import {
 
 .info-icon {
   font-size: 2.5rem;
-  color: #409eff;
+  color: var(--theme-primary);
   margin-bottom: 10px;
 }
 
@@ -457,7 +457,7 @@ import {
 .quick-nav {
   margin-top: 30px;
   padding: 20px;
-  background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+  background: var(--theme-wash);
   border-radius: 8px;
 }
 
@@ -487,7 +487,7 @@ import {
 
 .nav-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+  box-shadow: 0 4px 12px var(--theme-shadow);
 }
 
 .collapse-title {
@@ -564,7 +564,7 @@ import {
 }
 
 .faq-question .el-icon {
-  color: #409eff;
+  color: var(--theme-primary);
   font-size: 1.2rem;
 }
 
@@ -629,7 +629,7 @@ import {
 }
 
 .lab-section h3 .el-icon {
-  color: #409eff;
+  color: var(--theme-primary);
 }
 
 .lab-section p {
@@ -665,13 +665,13 @@ import {
 }
 
 .contact-link {
-  color: #409eff;
+  color: var(--theme-primary);
   text-decoration: none;
   transition: color 0.3s;
 }
 
 .contact-link:hover {
-  color: #66b1ff;
+  color: var(--theme-dark);
   text-decoration: underline;
 }
 
@@ -691,7 +691,7 @@ import {
 
 .tech-icon {
   font-size: 3rem;
-  color: #409eff;
+  color: var(--theme-primary);
   margin-bottom: 15px;
 }
 

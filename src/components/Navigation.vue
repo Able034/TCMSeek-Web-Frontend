@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar">
+  <nav class="navbar" :lang="locale">
     <div class="nav-container">
       <div class="nav-brand">
         <router-link to="/" @click="mobileMenuOpen = false">
@@ -112,6 +112,7 @@
           </el-dropdown>
         </li>
       </ul>
+      <ThemeSelector @open="mobileMenuOpen = false" />
     </div>
   </nav>
 </template>
@@ -119,6 +120,7 @@
 import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import ThemeSelector from './ThemeSelector.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Position, Avatar, User, SwitchButton, UserFilled, DataAnalysis, Connection, Aim, List, Close, Operation } from '@element-plus/icons-vue'
 const route = useRoute()
@@ -284,9 +286,13 @@ watch(() => route.path, () => {
   margin: 0 auto;
   padding: 0 20px;
   display: flex;
-  justify-content: space-between;
+  gap: 8px;
   align-items: center;
   height: 80px;
+}
+.nav-brand {
+  margin-right: auto;
+  min-width: 130px;
 }
 .nav-brand a {
   text-decoration: none;
@@ -297,7 +303,7 @@ watch(() => route.path, () => {
 .logo {
   font-size: 28px;
   font-weight: 700;
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -307,11 +313,24 @@ watch(() => route.path, () => {
   font-size: 12px;
   color: #666;
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.navbar[lang="en"] .subtitle {
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: normal;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .nav-menu {
   display: flex;
   list-style: none;
-  gap: 8px;
+  align-items: center;
+  gap: clamp(3px, 1.5vw - 13px, 8px);
 }
 .nav-item {
   margin: 0;
@@ -319,7 +338,8 @@ watch(() => route.path, () => {
 .nav-link {
   display: flex;
   align-items: center;
-  padding: 12px 24px;
+  padding: 12px clamp(12px, 4vw - 32px, 24px);
+  white-space: nowrap;
   text-decoration: none;
   color: #333;
   border-radius: 8px;
@@ -328,14 +348,14 @@ watch(() => route.path, () => {
   font-size: 16px;
 }
 .nav-link:hover {
-  background: #f0f9f5;
-  color: #2d8659;
+  background: var(--theme-bg);
+  color: var(--theme-primary);
   transform: translateY(-2px);
 }
 .nav-link.active {
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   color: white;
-  box-shadow: 0 4px 12px rgba(45, 134, 89, 0.3);
+  box-shadow: 0 4px 12px var(--theme-shadow);
 }
 .language-selector {
   display: flex;
@@ -384,28 +404,35 @@ watch(() => route.path, () => {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(135deg,#2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   color: white !important;
   padding: 10px 20px;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 2px 8px var(--theme-shadow);
 }
 .login-btn:hover {
-  background: linear-gradient(135deg,#2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   color: white !important;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 12px rgba(var(--theme-rgb), 0.4);
 }
 .login-btn.active {
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   color: white;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 12px rgba(var(--theme-rgb), 0.4);
 }
 .mobile-menu-toggle {
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (min-width: 1101px) {
+  .navbar[lang="en"] .nav-link {
+    padding-inline: clamp(6px, 3vw - 27px, 14px);
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1100px) {
   .nav-container {
     gap: 12px;
     padding: 0 16px;
@@ -413,20 +440,15 @@ watch(() => route.path, () => {
   .nav-brand {
     min-width: 0;
   }
-  .nav-brand .subtitle {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .mobile-menu-toggle {
     display: grid;
     place-items: center;
     flex: 0 0 44px;
     height: 44px;
-    border: 1px solid #dbe7e1;
+    border: 1px solid var(--theme-line);
     border-radius: 8px;
-    background: #f0f9f5;
-    color: #1a5f4a;
+    background: var(--theme-bg);
+    color: var(--theme-dark);
     font-size: 22px;
     cursor: pointer;
   }
@@ -435,6 +457,7 @@ watch(() => route.path, () => {
     position: absolute;
     inset: 100% 0 auto;
     flex-direction: column;
+    align-items: stretch;
     gap: 4px;
     padding: 8px 16px 12px;
     max-height: calc(100vh - 80px);
@@ -455,6 +478,7 @@ watch(() => route.path, () => {
     min-height: 44px;
     padding: 8px 12px;
     font-size: 14px;
+    white-space: normal;
     overflow-wrap: anywhere;
   }
 }

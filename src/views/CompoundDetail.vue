@@ -1251,7 +1251,7 @@ watch(admet, async (newValue) => {
 .compound-detail-page {
   padding: 40px 0;
   min-height: calc(100vh - 80px);
-  background: #f8fffe;
+  background: var(--theme-surface);
 }
 
 .container {
@@ -1291,7 +1291,7 @@ watch(admet, async (newValue) => {
 .loading-icon,
 .error-icon {
   font-size: 48px;
-  color: #2d8659;
+  color: var(--theme-primary);
   margin-bottom: 16px;
 }
 
@@ -1333,12 +1333,12 @@ watch(admet, async (newValue) => {
 
 .compound-icon {
   font-size: 64px;
-  color: #1890ff;
+  color: var(--theme-primary);
 }
 
 .header-info h1 {
   font-size: 36px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin: 0 0 12px 0;
 }
 
@@ -1408,7 +1408,7 @@ watch(admet, async (newValue) => {
 .structure-caption-title {
   font-size: 18px;
   font-weight: 600;
-  color: #1a5f4a;
+  color: var(--theme-dark);
 }
 
 .structure-caption-subtitle {
@@ -1417,14 +1417,14 @@ watch(admet, async (newValue) => {
 }
 
 .structure-link {
-  color: #2d8659;
+  color: var(--theme-primary);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-style: dotted;
 }
 
 .structure-link:hover {
-  color: #52c41a;
+  color: var(--theme-dark);
   text-decoration-style: solid;
 }
 
@@ -1439,10 +1439,10 @@ watch(admet, async (newValue) => {
 .subsection-title {
   font-size: 16px;
   font-weight: 600;
-  color: #2d8659;
+  color: var(--theme-primary);
   margin-bottom: 15px;
   padding-bottom: 10px;
-  border-bottom: 2px solid #2d8659;
+  border-bottom: 2px solid var(--theme-primary);
 }
 
 .admet-chart {
@@ -1463,10 +1463,10 @@ watch(admet, async (newValue) => {
 .category-title {
   font-size: 18px;
   font-weight: 600;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   padding: 12px 16px;
-  background: linear-gradient(135deg, #e8f5ef 0%, #f0f9f5 100%);
-  border-left: 4px solid #2d8659;
+  background: linear-gradient(135deg, var(--theme-soft) 0%, var(--theme-bg) 100%);
+  border-left: 4px solid var(--theme-primary);
   border-radius: 4px;
   margin: 0 0 16px 0;
 }
@@ -1476,10 +1476,10 @@ watch(admet, async (newValue) => {
   align-items: center;
   gap: 10px;
   font-size: 24px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin: 0 0 24px 0;
   padding-bottom: 12px;
-  border-bottom: 2px solid #e8f5ef;
+  border-bottom: 2px solid var(--theme-soft);
 }
 
 .section-title .el-icon {
@@ -1523,7 +1523,7 @@ watch(admet, async (newValue) => {
 
 .info-item-label {
   font-size: 14px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   font-weight: 600;
 }
 
@@ -1541,12 +1541,12 @@ watch(admet, async (newValue) => {
 }
 
 .admet-table thead th {
-  background: #2d8659;
+  background: var(--theme-primary);
   color: #fff;
   padding: 12px 20px;
   font-weight: 600;
   text-align: left;
-  border-bottom: 2px solid #1a5f4a;
+  border-bottom: 2px solid var(--theme-dark);
 }
 
 .admet-table tr {
@@ -1558,15 +1558,15 @@ watch(admet, async (newValue) => {
 }
 
 .admet-table tbody tr:hover {
-  background: #f0f9f5;
+  background: var(--theme-bg);
 }
 
 .admet-table .label-cell {
   width: 200px;
   padding: 16px 20px;
   font-weight: 600;
-  color: #1a5f4a;
-  background: #f8fffe;
+  color: var(--theme-dark);
+  background: var(--theme-surface);
   vertical-align: top;
 }
 
@@ -1604,7 +1604,7 @@ watch(admet, async (newValue) => {
   align-items: center;
   justify-content: center;
   padding: 60px 20px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .tab-loading .loading-icon {
@@ -1630,8 +1630,8 @@ watch(admet, async (newValue) => {
 }
 
 :deep(.el-table th) {
-  background-color: #e8f5ef !important;
-  color: #1a5f4a;
+  background-color: var(--theme-soft) !important;
+  color: var(--theme-dark);
   font-weight: 600;
 }
 
@@ -1640,7 +1640,7 @@ watch(admet, async (newValue) => {
 }
 
 :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
-  background-color: #f8fffe;
+  background-color: var(--theme-surface);
 }
 
 /* Tabs样式优化 */
@@ -1651,15 +1651,15 @@ watch(admet, async (newValue) => {
 }
 
 :deep(.el-tabs__item.is-active) {
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 :deep(.el-tabs__active-bar) {
-  background-color: #2d8659;
+  background-color: var(--theme-primary);
 }
 
 :deep(.el-tabs__nav-wrap::after) {
-  background-color: #e8f5ef;
+  background-color: var(--theme-soft);
 }
 
 @media (max-width: 768px) {
@@ -1697,14 +1697,14 @@ watch(admet, async (newValue) => {
 
 /* 可点击样式 */
 .clickable {
-  color: #2d8659;
+  color: var(--theme-primary);
   cursor: pointer;
   text-decoration: underline;
   text-decoration-style: dotted;
 }
 
 .clickable:hover {
-  color: #52c41a;
+  color: var(--theme-dark);
   text-decoration-style: solid;
 }
 
@@ -1748,7 +1748,7 @@ watch(admet, async (newValue) => {
 }
 
 .stat-icon.total {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--theme-hero);
 }
 
 .stat-icon.up {
@@ -1800,7 +1800,7 @@ watch(admet, async (newValue) => {
 }
 
 .gene-symbol-link {
-  color: #52c41a;
+  color: var(--theme-primary);
   cursor: pointer;
   font-weight: 600;
 }

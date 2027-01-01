@@ -351,7 +351,7 @@ onMounted(() => {
 <style scoped>
 .phenotype-detail-page {
   min-height: 100vh;
-  background: linear-gradient(135deg,#2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   padding: 40px 20px;
 }
 
@@ -372,7 +372,7 @@ onMounted(() => {
   background: rgba(255, 255, 255, 0.95);
   border: none;
   border-radius: 8px;
-  color: #2d8659;
+  color: var(--theme-primary);
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
@@ -404,7 +404,7 @@ onMounted(() => {
 .header-icon {
   width: 80px;
   height: 80px;
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -424,7 +424,7 @@ onMounted(() => {
 .phenotype-name {
   font-size: 28px;
   font-weight: 700;
-  color: #2d8659;
+  color: var(--theme-primary);
   margin-bottom: 16px;
 }
 
@@ -444,7 +444,7 @@ onMounted(() => {
 }
 
 .meta-item .el-icon {
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .meta-item strong {
@@ -462,7 +462,7 @@ onMounted(() => {
   padding: 8px 16px;
   background: #f0f2f5;
   border-radius: 6px;
-  color: #2d8659;
+  color: var(--theme-primary);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -470,7 +470,7 @@ onMounted(() => {
 }
 
 .hpo-link:hover {
-  background: #2d8659;
+  background: var(--theme-primary);
   color: white;
 }
 
@@ -492,14 +492,14 @@ onMounted(() => {
   align-items: center;
   gap: 16px;
   padding: 20px;
-  background: linear-gradient(135deg, #2d865915 0%, #1a5f4a15 100%);
+  background: linear-gradient(135deg, rgba(var(--theme-rgb), .08) 0%, rgba(var(--theme-rgb), .13) 100%);
   border-radius: 10px;
 }
 
 .stat-icon {
   width: 50px;
   height: 50px;
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -515,7 +515,7 @@ onMounted(() => {
 .stat-value {
   font-size: 28px;
   font-weight: 700;
-  color: #2d8659;
+  color: var(--theme-primary);
   line-height: 1;
   margin-bottom: 4px;
 }
@@ -587,7 +587,7 @@ onMounted(() => {
 }
 
 .id-cell {
-  color: #2d8659;
+  color: var(--theme-primary);
   font-weight: 500;
 }
 
@@ -632,7 +632,7 @@ onMounted(() => {
 
 .loading-icon {
   animation: rotate 1.5s linear infinite;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 @keyframes rotate {

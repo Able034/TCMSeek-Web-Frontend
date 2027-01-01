@@ -226,8 +226,8 @@ onMounted(() => {
 
 .search-input:focus {
   outline: none;
-  border-color: #2d8659;
-  box-shadow: 0 0 0 3px rgba(45, 134, 89, 0.1);
+  border-color: var(--theme-primary);
+  box-shadow: 0 0 0 3px rgba(var(--theme-rgb), 0.1);
 }
 
 .search-btn {
@@ -258,7 +258,7 @@ onMounted(() => {
 }
 
 .academic-table thead {
-  background: linear-gradient(135deg, #1a5f4a 0%, #2d8659 100%);
+  background: var(--theme-gradient-reverse);
   color: white;
 }
 
@@ -283,7 +283,7 @@ onMounted(() => {
 }
 
 .academic-table tbody tr:hover {
-  background: #f0f9f5;
+  background: var(--theme-bg);
 }
 
 .academic-table tbody tr:last-child td {
@@ -293,7 +293,7 @@ onMounted(() => {
 .id-cell {
   font-family: 'Courier New', monospace;
   font-weight: 600;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .clickable {
@@ -302,8 +302,8 @@ onMounted(() => {
 }
 
 .clickable:hover {
-  background-color: #e8f5ef !important;
-  color: #2d8659 !important;
+  background-color: var(--theme-soft) !important;
+  color: var(--theme-primary) !important;
 }
 
 /* 加载状态样式 */
@@ -313,7 +313,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 60px 20px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .loading-icon {
@@ -369,16 +369,16 @@ onMounted(() => {
 }
 
 .pagination-wrapper :deep(.el-pager li.is-active) {
-  background-color: #2d8659;
+  background-color: var(--theme-primary);
   color: white;
 }
 
-.pagination-wrapper :deep(.el-pager li:hover) {
-  color: #2d8659;
+.pagination-wrapper :deep(.el-pager li:not(.is-active):hover) {
+  color: var(--theme-primary);
 }
 
 .pagination-wrapper :deep(.el-pagination button:hover) {
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 /* 搜索按钮禁用状态 */

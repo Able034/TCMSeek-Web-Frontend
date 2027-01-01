@@ -5,8 +5,11 @@ import i18n from './i18n'
 import './assets/styles/global.css'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
+import './assets/styles/themes.css'
+import { initTheme } from './composables/useTheme'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
+initTheme()
 const app = createApp(App)
 
 // 注册所有图标

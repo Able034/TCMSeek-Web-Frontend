@@ -733,8 +733,8 @@ const selectDiseaseTopGenes = () => {
   align-items: center;
   padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(45, 134, 89, 0.12);
-  color: #2d8659;
+  background: rgba(var(--theme-rgb), 0.12);
+  color: var(--theme-primary);
   font-weight: 600;
   font-size: 13px;
   margin-bottom: 12px;
@@ -753,7 +753,7 @@ const selectDiseaseTopGenes = () => {
 }
 
 .hero-meta {
-  color: #2d8659;
+  color: var(--theme-primary);
   font-weight: 500;
 }
 
@@ -796,7 +796,7 @@ const selectDiseaseTopGenes = () => {
 
 .count-tag {
   font-size: 12px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .mode-toggle {

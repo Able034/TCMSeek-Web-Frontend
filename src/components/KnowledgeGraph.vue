@@ -451,7 +451,7 @@ onMounted(() => {
 
 .graph-header h3 {
   font-size: 24px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin: 0;
 }
 
@@ -461,14 +461,14 @@ onMounted(() => {
   gap: 6px;
   font-size: 13px;
   color: #666;
-  background: #f0f9ff;
+  background: var(--theme-bg);
   padding: 6px 12px;
   border-radius: 6px;
-  border-left: 3px solid #2d8659;
+  border-left: 3px solid var(--theme-primary);
 }
 
 .usage-tips .el-icon {
-  color: #2d8659;
+  color: var(--theme-primary);
   font-size: 16px;
 }
 
@@ -477,7 +477,7 @@ onMounted(() => {
   flex-wrap: wrap;
   gap: 20px;
   padding: 12px;
-  background: #f8fffe;
+  background: var(--theme-surface);
   border-radius: 8px;
 }
 
@@ -529,7 +529,7 @@ onMounted(() => {
 .graph-svg-container {
   width: 100%;
   min-height: 600px;
-  border: 1px solid #e8f5ef;
+  border: 1px solid var(--theme-soft);
   border-radius: 8px;
   background: #fafafa;
   position: relative;
@@ -554,18 +554,18 @@ onMounted(() => {
 
 .zoom-controls :deep(.el-button) {
   background: white;
-  border-color: #e8f5ef;
-  color: #2d8659;
+  border-color: var(--theme-soft);
+  color: var(--theme-primary);
 }
 
 .zoom-controls :deep(.el-button:hover) {
-  background: #e8f5ef;
-  border-color: #2d8659;
-  color: #1a5f4a;
+  background: var(--theme-soft);
+  border-color: var(--theme-primary);
+  color: var(--theme-dark);
 }
 
 .zoom-controls :deep(.el-button:active) {
-  background: #d4ede3;
+  background: var(--el-color-primary-light-8);
 }
 
 .graph-loading {
@@ -577,7 +577,7 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .loading-icon {

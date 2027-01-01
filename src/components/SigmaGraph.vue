@@ -740,7 +740,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   padding: 20px 30px;
-  border-bottom: 2px solid #e8f5ef;
+  border-bottom: 2px solid var(--theme-soft);
 }
 
 .graph-title {
@@ -748,7 +748,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   font-size: 24px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin: 0;
 }
 
@@ -767,7 +767,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   height: 500px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .loading-icon {
@@ -785,15 +785,15 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 10px;
   padding: 15px 30px;
-  background: #f8fffe;
-  border-bottom: 1px solid #e8f5ef;
+  background: var(--theme-surface);
+  border-bottom: 1px solid var(--theme-soft);
   align-items: center;
 }
 
 .sigma-container {
   width: 100%;
   height: 700px;
-  background: #f8fffe;
+  background: var(--theme-surface);
   position: relative;
 }
 
@@ -814,7 +814,7 @@ onBeforeUnmount(() => {
 
 .legend-title {
   font-weight: 600;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin-bottom: 10px;
   font-size: 14px;
 }
@@ -888,7 +888,7 @@ onBeforeUnmount(() => {
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(45, 134, 89, 0.9);
+  background: rgba(var(--theme-rgb), 0.9);
   color: white;
   padding: 8px 16px;
   border-radius: 20px;

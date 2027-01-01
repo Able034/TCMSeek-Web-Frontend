@@ -362,8 +362,8 @@ const formatScore = (value) => {
   align-items: center;
   padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(45, 134, 89, 0.12);
-  color: #2d8659;
+  background: rgba(var(--theme-rgb), 0.12);
+  color: var(--theme-primary);
   font-weight: 600;
   font-size: 13px;
   margin-bottom: 12px;
@@ -382,7 +382,7 @@ const formatScore = (value) => {
 }
 
 .hero-meta {
-  color: #2d8659;
+  color: var(--theme-primary);
   font-weight: 500;
 }
 
@@ -425,7 +425,7 @@ const formatScore = (value) => {
 
 .count-tag {
   font-size: 12px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .input-hint {

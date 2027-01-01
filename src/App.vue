@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
 .main-content:has(.agent-page) + .footer { display: none; }
 
 .footer {
-  background: linear-gradient(135deg, #1a5f4a 0%, #2d8659 100%);
+  background: var(--theme-gradient-reverse);
   color: white;
   padding: 30px 20px;
   text-align: center;

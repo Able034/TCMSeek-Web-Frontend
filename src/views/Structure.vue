@@ -301,7 +301,7 @@ onUnmounted(() => {
 <style scoped>
 .structure-page {
   min-height: calc(100vh - 80px);
-  background: #f8fffe;
+  background: var(--theme-surface);
   padding: 40px 0;
 }
 
@@ -324,7 +324,7 @@ onUnmounted(() => {
 .page-header h1 {
   font-size: 36px;
   font-weight: 700;
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 10px;
@@ -358,7 +358,7 @@ onUnmounted(() => {
 .editor-header h2 {
   font-size: 20px;
   font-weight: 600;
-  color: #2d8659;
+  color: var(--theme-primary);
   margin: 0;
 }
 
@@ -390,14 +390,14 @@ onUnmounted(() => {
 .control-label {
   font-size: 14px;
   font-weight: 600;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .similarity-control {
-  border: 1px solid #e0f1e8;
+  border: 1px solid var(--theme-soft);
   border-radius: 8px;
   padding: 16px;
-  background: #f9fffc;
+  background: var(--theme-surface);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -411,7 +411,7 @@ onUnmounted(() => {
 
 .threshold-label {
   font-weight: 600;
-  color: #1a5f4a;
+  color: var(--theme-dark);
 }
 
 .loading-tip {
@@ -420,7 +420,7 @@ onUnmounted(() => {
   justify-content: center;
   gap: 12px;
   padding: 40px;
-  color: #2d8659;
+  color: var(--theme-primary);
   font-size: 16px;
 }
 
@@ -454,7 +454,7 @@ onUnmounted(() => {
 .results-card h3 {
   font-size: 18px;
   font-weight: 600;
-  color: #2d8659;
+  color: var(--theme-primary);
   margin-bottom: 20px;
 }
 

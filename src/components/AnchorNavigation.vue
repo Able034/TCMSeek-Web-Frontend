@@ -155,7 +155,7 @@ onUnmounted(() => {
 .anchor-title {
   font-size: 14px;
   font-weight: 600;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin-bottom: 12px;
 }
 
@@ -180,13 +180,13 @@ onUnmounted(() => {
 }
 
 .anchor-item:hover {
-  background: #f0f9f5;
-  color: #1a5f4a;
+  background: var(--theme-bg);
+  color: var(--theme-dark);
 }
 
 .anchor-item.active {
-  background: #e6f7ff;
-  color: #1890ff;
+  background: var(--theme-soft);
+  color: var(--theme-primary);
   font-weight: 600;
 }
 
@@ -199,7 +199,7 @@ onUnmounted(() => {
 }
 
 .anchor-item.active .anchor-dot {
-  background: #1890ff;
+  background: var(--theme-primary);
 }
 
 .anchor-text {

@@ -434,7 +434,7 @@ onMounted(() => {
 .disease-detail-page {
   padding: 40px 0;
   min-height: calc(100vh - 80px);
-  background: #f8fffe;
+  background: var(--theme-surface);
 }
 
 .container {
@@ -498,13 +498,13 @@ onMounted(() => {
 
 .disease-icon {
   font-size: 64px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .header-info h1 {
   margin: 0 0 10px 0;
   font-size: 36px;
-  color: #2c3e50;
+  color: var(--theme-dark);
 }
 
 .sub-info {
@@ -528,12 +528,12 @@ onMounted(() => {
   gap: 10px;
   margin: 0 0 20px 0;
   font-size: 24px;
-  color: #2c3e50;
+  color: var(--theme-dark);
 }
 
 .section-title .el-icon {
   font-size: 28px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .info-table {
@@ -583,13 +583,13 @@ onMounted(() => {
 }
 
 .clickable {
-  color: #2d8659;
+  color: var(--theme-primary);
   cursor: pointer;
   transition: color 0.3s;
 }
 
 .clickable:hover {
-  color: #1a5f4a;
+  color: var(--theme-dark);
   text-decoration: underline;
 }
 </style>

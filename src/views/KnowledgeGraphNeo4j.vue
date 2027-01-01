@@ -654,7 +654,7 @@ const handleNodeDoubleClick = (nodeData) => {
 <style scoped>
 .knowledge-graph-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: var(--theme-wash);
   padding: 100px 0 50px;
 }
 
@@ -681,7 +681,7 @@ const handleNodeDoubleClick = (nodeData) => {
 
 .page-header h1 .el-icon {
   font-size: 2.5rem;
-  color: #409eff;
+  color: var(--theme-primary);
 }
 
 .page-description {

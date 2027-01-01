@@ -601,6 +601,7 @@ import {
 } from '@/api'
 import { useI18n } from 'vue-i18n'
 import AnchorNavigation from '@/components/AnchorNavigation.vue'
+import { useTheme } from '@/composables/useTheme'
 import * as echarts from 'echarts'
 
 const { t } = useI18n()
@@ -730,6 +731,18 @@ const synergyGeneList = ref({
   enhanced: [],
   weakened: []
 })
+
+// ECharts 以 Canvas 绘制，切换主题时只更新标题，不修改图例与数据色阶。
+const { currentTheme } = useTheme()
+let chartTitleColor
+watch(currentTheme, () => {
+  chartTitleColor = getComputedStyle(document.documentElement).getPropertyValue('--theme-dark').trim()
+  for (const chart of [volcanoChart, heatmapChart, herbsComparisonChart, vennChart, synergyChart]) {
+    if (chart && !chart.isDisposed()) {
+      chart.setOption({ title: { textStyle: { color: chartTitleColor } } })
+    }
+  }
+}, { immediate: true })
 
 // 筛选后的基因列表（全部数据）
 const filteredGeneList = computed(() => {
@@ -1284,7 +1297,7 @@ const initVolcanoPlot = () => {
       textStyle: {
         fontSize: 18,
         fontWeight: 'bold',
-        color: '#1a5f4a'
+        color: chartTitleColor
       }
     },
     tooltip: {
@@ -1468,7 +1481,7 @@ const initHeatmap = () => {
       textStyle: {
         fontSize: 18,
         fontWeight: 'bold',
-        color: '#1a5f4a'
+        color: chartTitleColor
       }
     },
     tooltip: {
@@ -1616,7 +1629,7 @@ const initHerbsComparison = () => {
       textStyle: {
         fontSize: 18,
         fontWeight: 'bold',
-        color: '#1a5f4a'
+        color: chartTitleColor
       }
     },
     tooltip: {
@@ -1706,7 +1719,7 @@ const initVennDiagram = () => {
       left: 'center',
       textStyle: {
         fontSize: 16,
-        color: '#1a5f4a'
+        color: chartTitleColor
       }
     },
     tooltip: {
@@ -1801,7 +1814,7 @@ const initSynergyChart = () => {
       left: 'center',
       textStyle: {
         fontSize: 18,
-        color: '#1a5f4a'
+        color: chartTitleColor
       }
     },
     tooltip: {
@@ -1939,7 +1952,7 @@ onMounted(() => {
 .prescription-detail-page {
   padding: 40px 0;
   min-height: calc(100vh - 80px);
-  background: #f8fffe;
+  background: var(--theme-surface);
 }
 
 .container {
@@ -1968,7 +1981,7 @@ onMounted(() => {
 .loading-icon,
 .error-icon {
   font-size: 48px;
-  color: #2d8659;
+  color: var(--theme-primary);
   margin-bottom: 16px;
 }
 
@@ -2010,12 +2023,12 @@ onMounted(() => {
 
 .prescription-icon {
   font-size: 64px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .header-info h1 {
   font-size: 36px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin: 0 0 12px 0;
 }
 
@@ -2045,10 +2058,10 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   font-size: 24px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin: 0 0 24px 0;
   padding-bottom: 12px;
-  border-bottom: 2px solid #e8f5ef;
+  border-bottom: 2px solid var(--theme-soft);
 }
 
 .section-title .el-icon {
@@ -2073,8 +2086,8 @@ onMounted(() => {
   width: 200px;
   padding: 16px 20px;
   font-weight: 600;
-  color: #1a5f4a;
-  background: #f8fffe;
+  color: var(--theme-dark);
+  background: var(--theme-surface);
   vertical-align: top;
 }
 
@@ -2106,7 +2119,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 60px 20px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .tab-loading .loading-icon {
@@ -2132,8 +2145,8 @@ onMounted(() => {
 }
 
 :deep(.el-table th) {
-  background-color: #e8f5ef !important;
-  color: #1a5f4a;
+  background-color: var(--theme-soft) !important;
+  color: var(--theme-dark);
   font-weight: 600;
 }
 
@@ -2142,7 +2155,7 @@ onMounted(() => {
 }
 
 :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
-  background-color: #f8fffe;
+  background-color: var(--theme-surface);
 }
 
 /* Tabs样式优化 */
@@ -2153,15 +2166,15 @@ onMounted(() => {
 }
 
 :deep(.el-tabs__item.is-active) {
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 :deep(.el-tabs__active-bar) {
-  background-color: #2d8659;
+  background-color: var(--theme-primary);
 }
 
 :deep(.el-tabs__nav-wrap::after) {
-  background-color: #e8f5ef;
+  background-color: var(--theme-soft);
 }
 
 @media (max-width: 768px) {
@@ -2199,14 +2212,14 @@ onMounted(() => {
 
 /* 可点击样式 */
 .clickable {
-  color: #2d8659;
+  color: var(--theme-primary);
   cursor: pointer;
   text-decoration: underline;
   text-decoration-style: dotted;
 }
 
 .clickable:hover {
-  color: #52c41a;
+  color: var(--theme-dark);
   text-decoration-style: solid;
 }
 
@@ -2227,15 +2240,15 @@ onMounted(() => {
   align-items: center;
   gap: 16px;
   padding: 20px;
-  background: linear-gradient(135deg, #f8fffe 0%, #e8f5ef 100%);
+  background: linear-gradient(135deg, var(--theme-surface) 0%, var(--theme-soft) 100%);
   border-radius: 12px;
-  border: 2px solid #e8f5ef;
+  border: 2px solid var(--theme-soft);
   transition: all 0.3s ease;
 }
 
 .stat-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(45, 134, 89, 0.15);
+  box-shadow: 0 8px 16px rgba(var(--theme-rgb), 0.15);
 }
 
 .stat-icon {
@@ -2249,7 +2262,7 @@ onMounted(() => {
 }
 
 .stat-icon.total {
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   color: white;
 }
 
@@ -2275,7 +2288,7 @@ onMounted(() => {
 .stat-value {
   font-size: 32px;
   font-weight: 700;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   line-height: 1.2;
 }
 
@@ -2300,7 +2313,7 @@ onMounted(() => {
   gap: 12px;
   margin-bottom: 20px;
   padding: 16px;
-  background: #f8fffe;
+  background: var(--theme-surface);
   border-radius: 8px;
 }
 
@@ -2309,13 +2322,13 @@ onMounted(() => {
 }
 
 .gene-symbol-link {
-  color: #2d8659;
+  color: var(--theme-primary);
   font-weight: 600;
   cursor: pointer;
 }
 
 .gene-symbol-link:hover {
-  color: #52c41a;
+  color: var(--theme-dark);
   text-decoration: underline;
 }
 
@@ -2378,10 +2391,10 @@ onMounted(() => {
 .section-subtitle {
   font-size: 18px;
   font-weight: 600;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   margin-bottom: 20px;
   padding-left: 12px;
-  border-left: 4px solid #2d8659;
+  border-left: 4px solid var(--theme-primary);
 }
 
 .venn-container {
@@ -2394,9 +2407,9 @@ onMounted(() => {
   flex-shrink: 0;
   width: 300px;
   padding: 20px;
-  background: #f8fffe;
+  background: var(--theme-surface);
   border-radius: 12px;
-  border: 2px solid #e8f5ef;
+  border: 2px solid var(--theme-soft);
 }
 
 .venn-stats .stat-item {
@@ -2404,7 +2417,7 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid #e8f5ef;
+  border-bottom: 1px solid var(--theme-soft);
 }
 
 .venn-stats .stat-item:last-child {
@@ -2412,7 +2425,7 @@ onMounted(() => {
 }
 
 .venn-stats .stat-item.common {
-  background: #e8f5ef;
+  background: var(--theme-soft);
   padding: 16px;
   border-radius: 8px;
   margin-top: 12px;
@@ -2420,7 +2433,7 @@ onMounted(() => {
 
 .venn-stats .stat-value {
   font-weight: 600;
-  color: #1a5f4a;
+  color: var(--theme-dark);
 }
 
 /* 协同效应样式 */
@@ -2436,15 +2449,15 @@ onMounted(() => {
   align-items: center;
   gap: 20px;
   padding: 24px;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fffe 100%);
+  background: linear-gradient(135deg, #ffffff 0%, var(--theme-surface) 100%);
   border-radius: 12px;
-  border: 2px solid #e8f5ef;
+  border: 2px solid var(--theme-soft);
   transition: all 0.3s ease;
 }
 
 .synergy-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(45, 134, 89, 0.15);
+  box-shadow: 0 8px 16px rgba(var(--theme-rgb), 0.15);
 }
 
 .synergy-icon {
@@ -2477,7 +2490,7 @@ onMounted(() => {
 .synergy-value {
   font-size: 36px;
   font-weight: 700;
-  color: #1a5f4a;
+  color: var(--theme-dark);
   line-height: 1.2;
 }
 

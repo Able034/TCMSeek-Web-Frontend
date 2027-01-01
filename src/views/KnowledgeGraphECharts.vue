@@ -266,13 +266,13 @@ onMounted(async () => {
 
 .page-heading h1 {
   margin: 0;
-  color: #243747;
+  color: var(--theme-dark);
   font-size: clamp(1.65rem, 4vw, 2.25rem);
 }
 
 .graph-panel {
   background: #fff;
-  border: 1px solid #dbe5dc;
+  border: 1px solid var(--theme-line);
   border-radius: 14px;
   padding: 18px;
   margin-bottom: 16px;

@@ -339,7 +339,7 @@ onMounted(async () => {
 <style scoped>
 .wm-symptom-detail-page {
   min-height: 100vh;
-  background: #f8fffe;
+  background: var(--theme-surface);
   padding: 40px 0;
 }
 
@@ -404,7 +404,7 @@ onMounted(async () => {
 
 .wm-symptom-detail-page .detail-header .symptom-icon {
   font-size: 64px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .wm-symptom-detail-page .detail-header .header-info {
@@ -414,7 +414,7 @@ onMounted(async () => {
 .wm-symptom-detail-page .detail-header .header-info h1 {
   margin: 0 0 10px 0;
   font-size: 36px;
-  color: #2c3e50;
+  color: var(--theme-dark);
 }
 
 .wm-symptom-detail-page .detail-header .sub-info {
@@ -433,12 +433,12 @@ onMounted(async () => {
   gap: 10px;
   margin: 0 0 20px 0;
   font-size: 24px;
-  color: #2c3e50;
+  color: var(--theme-dark);
 }
 
 .wm-symptom-detail-page .section-title :deep(.el-icon) {
   font-size: 28px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .wm-symptom-detail-page .info-table {
@@ -491,13 +491,13 @@ onMounted(async () => {
 }
 
 .wm-symptom-detail-page .related-tabs .clickable {
-  color: #2d8659;
+  color: var(--theme-primary);
   cursor: pointer;
   transition: color 0.3s;
 }
 
 .wm-symptom-detail-page .related-tabs .clickable:hover {
-  color: #1a5f4a;
+  color: var(--theme-dark);
   text-decoration: underline;
 }
 

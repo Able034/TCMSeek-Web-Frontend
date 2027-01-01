@@ -233,10 +233,10 @@ onBeforeUnmount(() => {
 
 .chart-frame {
   position: relative;
-  border: 1px solid #dce3e9;
+  border: 1px solid var(--theme-line);
   border-radius: 4px;
   overflow: hidden;
-  background: #f5f8fa;
+  background: var(--theme-surface);
 }
 
 .chart {
@@ -255,7 +255,7 @@ onBeforeUnmount(() => {
   top: 10px;
   right: 12px;
   background: #fff;
-  border: 1px solid #dce3e9;
+  border: 1px solid var(--theme-line);
   border-radius: 4px;
   padding: 5px 8px;
   font-size: 0.78rem;
@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
   height: var(--graph-height);
   overflow: auto;
   padding: 17px;
-  border: 1px solid #dce3e9;
+  border: 1px solid var(--theme-line);
   border-radius: 4px;
   background: #fff;
   color: #28323c;
@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
 }
 
 .inspector-heading button {
-  color: #236186;
+  color: var(--theme-dark);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -291,7 +291,7 @@ onBeforeUnmount(() => {
 .inspector h3 { font-size: 0.95rem; margin: 20px 0 8px; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .badges span { border-radius: 14px; padding: 3px 9px; font-weight: 600; font-size: 0.76rem; }
-.relationship-badges span { background: #e4e8ee; border-radius: 4px; }
+.relationship-badges span { background: var(--theme-soft); border-radius: 4px; }
 .counts { margin: 22px 0 0; font-size: 0.9rem; }
 .endpoints { font-size: 0.85rem; }
 .properties { margin-top: 14px; }

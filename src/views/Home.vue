@@ -217,7 +217,7 @@ onBeforeUnmount(() => {
 
 /* Hero Section */
 .hero {
-  background: linear-gradient(135deg, #1a5f4a 0%, #2d8659 50%, #45a873 100%);
+  background: var(--theme-hero);
   color: white;
   padding: 100px 0;
   position: relative;
@@ -369,7 +369,7 @@ onBeforeUnmount(() => {
   text-align: center;
   font-size: 42px;
   margin-bottom: 60px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
 }
 
 .features-grid {
@@ -386,7 +386,7 @@ onBeforeUnmount(() => {
 .feature-icon {
   font-size: 64px;
   margin-bottom: 20px;
-  color: #2d8659;
+  color: var(--theme-primary);
 }
 
 .feature-icon .el-icon {
@@ -396,7 +396,7 @@ onBeforeUnmount(() => {
 .feature-card h3 {
   font-size: 24px;
   margin-bottom: 15px;
-  color: #1a5f4a;
+  color: var(--theme-dark);
 }
 
 .feature-card p {
@@ -420,14 +420,14 @@ onBeforeUnmount(() => {
 }
 
 .feature-list li .el-icon {
-  color: #2d8659;
+  color: var(--theme-primary);
   font-size: 18px;
   flex-shrink: 0;
 }
 
 /* Statistics Section */
 .statistics {
-  background: linear-gradient(135deg, #f0f9f5 0%, #e0f5ed 100%);
+  background: linear-gradient(135deg, var(--theme-bg) 0%, var(--el-color-primary-light-8) 100%);
   padding: 60px 0;
 }
 
@@ -445,7 +445,7 @@ onBeforeUnmount(() => {
 .stat-number {
   font-size: 48px;
   font-weight: 700;
-  color: #2d8659;
+  color: var(--theme-primary);
   margin-bottom: 10px;
 }
 
@@ -456,7 +456,7 @@ onBeforeUnmount(() => {
 
 /* CTA Section */
 .cta {
-  background: linear-gradient(135deg, #2d8659 0%, #1a5f4a 100%);
+  background: var(--theme-gradient);
   color: white;
   padding: 80px 0;
   text-align: center;

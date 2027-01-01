@@ -1,6 +1,18 @@
 import { da } from "element-plus/es/locales.mjs";
 
 export default {
+  theme: {
+    title: '主题颜色',
+    toggle: '切换主题，当前为{color}',
+    close: '关闭主题面板',
+    reset: '恢复默认主题',
+    herbal: '本草绿',
+    porcelain: '青花蓝',
+    perilla: '紫苏紫',
+    agarwood: '沉香棕',
+    cinnabar: '朱砂红',
+    ink: '水墨灰'
+  },
   languageLabels: {
     bilingual: '中英',
     'en-cn': 'En-中',

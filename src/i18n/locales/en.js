@@ -2,6 +2,18 @@ import { selectV2InjectionKey } from "element-plus";
 import { pa } from "element-plus/es/locales.mjs";
 
 export default {
+  theme: {
+    title: 'Theme color',
+    toggle: 'Change theme, currently {color}',
+    close: 'Close theme panel',
+    reset: 'Restore default theme',
+    herbal: 'Herbal Green',
+    porcelain: 'Porcelain Blue',
+    perilla: 'Perilla Purple',
+    agarwood: 'Agarwood Brown',
+    cinnabar: 'Cinnabar Red',
+    ink: 'Ink Gray'
+  },
   languageLabels: {
     bilingual: 'En-中',
     'en-cn': 'En-中',
