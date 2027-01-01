@@ -73,6 +73,8 @@ sql/
 *-source.png
 *-source.jpg
 *-source.jpeg
+/src/assets/help/*.png
+!/src/assets/help/stu-emblem.png
 
 # Archives and packaged artifacts
 *.zip

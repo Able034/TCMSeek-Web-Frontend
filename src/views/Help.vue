@@ -48,7 +48,7 @@
       </label>
 
       <article class="lesson" aria-live="polite" aria-atomic="true">
-        <ResearchFigure class="lesson-art" :variant="current.art" />
+        <img class="lesson-art" :data-topic="current.id" :src="current.art" alt="" decoding="async">
         <div class="lesson-text">
           <h2>{{ current.title }}</h2>
           <ol>
@@ -103,21 +103,21 @@ import {
   FirstAidKit, Lock, Notebook, Right, Search, Share, Tools, EditPen
 } from '@element-plus/icons-vue'
 import { getUser } from '@/utils/auth'
-import ResearchFigure from '@/components/ResearchFigure.vue'
 
 const { t, tm, rt, locale } = useI18n()
 const router = useRouter()
 const email = '23yyxiao@stu.edu.cn'
+const illustrations = import.meta.glob('../assets/help/*.webp', { eager: true, import: 'default' })
 const catalog = [
-  { id: 'medicine', label: 'nav.medicine', route: 'Medicine', icon: Notebook, art: 'helix' },
-  { id: 'graph', label: 'nav.knowledgeGraph', route: 'KnowledgeGraph', icon: Share, art: 'orbit' },
-  { id: 'structure', label: 'nav.structure', route: 'Structure', icon: EditPen, art: 'helix' },
-  { id: 'model', label: 'nav.model', route: 'Model', icon: ChatDotRound, art: 'wave' },
-  { id: 'agent', label: 'nav.agent', route: 'Agent', icon: Cpu, art: 'orbit' },
-  { id: 'cases', label: 'nav.toolAction1', route: 'MedicalCaseShow', icon: FirstAidKit, art: 'orbit', tool: true },
-  { id: 'enrichment', label: 'nav.toolAction2', route: 'EnrichmentAnalysis', icon: DataAnalysis, art: 'wave', tool: true },
-  { id: 'ppi', label: 'nav.toolAction3', route: 'PPIHubProteins', icon: Connection, art: 'wave', tool: true },
-  { id: 'target', label: 'nav.toolAction4', route: 'TargetPrediction', icon: Aim, art: 'orbit', tool: true }
+  { id: 'medicine', label: 'nav.medicine', route: 'Medicine', icon: Notebook },
+  { id: 'graph', label: 'nav.knowledgeGraph', route: 'KnowledgeGraph', icon: Share },
+  { id: 'structure', label: 'nav.structure', route: 'Structure', icon: EditPen },
+  { id: 'model', label: 'nav.model', route: 'Model', icon: ChatDotRound },
+  { id: 'agent', label: 'nav.agent', route: 'Agent', icon: Cpu },
+  { id: 'cases', label: 'nav.toolAction1', route: 'MedicalCaseShow', icon: FirstAidKit, tool: true },
+  { id: 'enrichment', label: 'nav.toolAction2', route: 'EnrichmentAnalysis', icon: DataAnalysis, tool: true },
+  { id: 'ppi', label: 'nav.toolAction3', route: 'PPIHubProteins', icon: Connection, tool: true },
+  { id: 'target', label: 'nav.toolAction4', route: 'TargetPrediction', icon: Aim, tool: true }
 ]
 const selected = ref(catalog[0].id)
 const query = ref('')
@@ -126,6 +126,7 @@ const matches = (...fields) => fields.some(field => field.toLowerCase().includes
 // 教程与入口共用导航文案，过滤时不覆盖用户上一次选择。
 const guides = computed(() => catalog.map(item => ({
   ...item,
+  art: illustrations[`../assets/help/${item.id}.webp`],
   label: t(item.label),
   title: t(`help.guides.${item.id}.title`),
   steps: tm(`help.guides.${item.id}.steps`).map(step => rt(step))
@@ -209,17 +210,20 @@ button, select, summary { cursor: pointer; }
 }
 .mobile-topics { display: none; }
 
-.lesson { position: relative; isolation: isolate; }
+.lesson { position: relative; }
 .lesson-art {
   position: absolute;
-  z-index: -1;
   right: 0;
   top: 0;
-  width: 60%;
+  width: 49%;
   height: 100%;
-  mask-image: linear-gradient(to right, transparent 8%, black 42%);
+  padding: 20px;
+  object-fit: contain;
+  pointer-events: none;
 }
-.lesson-text { width: 55%; padding: 40px 0 42px clamp(32px, 4vw, 56px); }
+.lesson-art[data-topic="cases"] { padding: 0; object-position: right bottom; }
+html.dark .lesson-art { filter: brightness(.9); }
+.lesson-text { width: 51%; padding: 40px 0 42px clamp(32px, 4vw, 56px); }
 .lesson h2 { font-size: clamp(26px, 2.6vw, 34px); font-weight: 700; text-wrap: balance; }
 ol { list-style: none; margin: 24px 0 30px; }
 li { display: flex; align-items: flex-start; gap: 14px; font-size: 16px; line-height: 26px; }
@@ -261,8 +265,8 @@ details[open] summary .el-icon { transform: rotate(180deg); }
   .topics { padding: 0 12px; }
   .topic { font-size: 14px; gap: 5px; }
   .topic .el-icon:not(.chevron) { display: none; }
-  .lesson-text { padding-left: 28px; width: 58%; }
-  .lesson-art { width: 53%; }
+  .lesson-text { padding-left: 28px; width: 55%; }
+  .lesson-art { width: 45%; padding: 12px; }
 }
 @media (max-width: 760px) {
   .help-container { padding: 24px 16px 36px; }
@@ -273,8 +277,7 @@ details[open] summary .el-icon { transform: rotate(180deg); }
   .mobile-topics { display: flex; gap: 10px; padding: 0 20px; color: var(--theme-dark); }
   .mobile-topics select { flex: 1; min-width: 0; appearance: none; height: 50px; font-weight: 600; }
   .mobile-topics option { background: var(--el-bg-color); }
-  .lesson { display: flex; flex-direction: column; }
-  .lesson-art { position: static; width: 100%; height: clamp(128px, 43vw, 235px); mask-image: none; }
+  .lesson-art { position: static; display: block; width: 100%; height: clamp(160px, 51vw, 250px); padding: 12px 12px 0; }
   .lesson-text { width: 100%; padding: 22px; }
   .lesson h2 { font-size: 24px; }
   ol { margin: 18px 0 22px; }
