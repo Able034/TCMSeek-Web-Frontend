@@ -1155,6 +1155,7 @@ export default {
   ppiHub: {
     badge: 'Network biology',
     title: 'PPI Hub Proteins',
+    showAll: 'Show all',
     subtitle: 'Focused workflow for running Enrichr on the PPI Hub Proteins library.',
     focusedLibrary: 'Dedicated PPI Hub library',
     modeManual: 'Manual gene list',

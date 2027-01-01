@@ -1152,6 +1152,7 @@ export default {
    ppiHub: {
     badge: '网络生物学',
     title: 'PPI Hub 蛋白',
+    showAll: '显示全部',
     subtitle: '聚焦 PPI Hub Proteins 库的 Enrichr 分析流程。',
     focusedLibrary: '专属 PPI Hub 库',
     modeManual: '手动输入基因',

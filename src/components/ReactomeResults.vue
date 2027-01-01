@@ -16,7 +16,7 @@
           :disabled="!geneList.length"
           @click="openX2K"
         >
-          X2K
+          {{ t('ppiHub.showAll') }}
         </el-button>
       </div>
     </div>
