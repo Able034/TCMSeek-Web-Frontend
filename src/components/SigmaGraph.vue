@@ -68,6 +68,7 @@
 import { ref, onMounted, onBeforeUnmount, watch, computed } from 'vue'
 import { Connection, Loading, ZoomIn, ZoomOut, InfoFilled } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
+import { useTheme } from '@/composables/useTheme'
 import Sigma from 'sigma'
 import Graph from 'graphology'
 import forceAtlas2 from 'graphology-layout-forceatlas2'
@@ -99,6 +100,9 @@ const props = defineProps({
 // 响应式数据
 const sigmaContainer = ref(null)
 let sigmaInstance = null
+const { isDark } = useTheme()
+const labelColor = () => getComputedStyle(document.documentElement).getPropertyValue('--el-text-color-primary').trim()
+watch(isDark, () => sigmaInstance?.setSetting('labelColor', { color: labelColor() }))
 let graph = null
 let layoutWorker = null
 
@@ -307,7 +311,7 @@ const initGraph = () => {
       defaultEdgeColor: '#e5e5e5',
       labelSize: 12,
       labelWeight: '600',
-      labelColor: { color: '#000' },  // 黑色标签
+      labelColor: { color: labelColor() },
       enableEdgeEvents: true,
       nodeBorderColor: { attribute: 'borderColor' },  // 启用节点边框
       nodeBorderSize: { attribute: 'borderSize' },
@@ -729,7 +733,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .sigma-graph-container {
   position: relative;
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   overflow: hidden;
@@ -805,7 +809,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 80px;
   right: 20px;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--theme-glass);
   border-radius: 8px;
   padding: 15px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -846,7 +850,7 @@ onBeforeUnmount(() => {
 }
 
 .legend-label {
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 .legend-item:first-child .legend-label {

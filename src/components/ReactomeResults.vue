@@ -217,7 +217,6 @@ const currentPage = ref(1)
 const searchKeyword = ref('')
 const reactomeHover = ref([])
 const baseExportOptions = {
-  backgroundColor: '#ffffff',
   pixelRatio: typeof window !== 'undefined' ? window.devicePixelRatio || 2 : 2,
   skipFonts: true
 }
@@ -391,7 +390,10 @@ const handleExport = async (format) => {
   try {
     isExporting.value = true
     let dataUrl = ''
-    const options = { ...baseExportOptions }
+    const options = {
+      ...baseExportOptions,
+      backgroundColor: getComputedStyle(barContainer.value).getPropertyValue('--el-bg-color').trim()
+    }
 
     if (format === 'svg') {
       dataUrl = await toSvg(barContainer.value, options)
@@ -468,10 +470,10 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 
 <style scoped>
 .reactome-card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 16px;
   padding: 20px;
-  background: #fff;
+  background: var(--el-bg-color);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
 }
 
@@ -489,13 +491,13 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 
 .reactome-subtitle {
   margin: 4px 0 0;
-  color: #6b7280;
+  color: var(--theme-muted);
 }
 
 .reactome-meta {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--theme-muted);
 }
 
 .reactome-actions {
@@ -516,8 +518,8 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 }
 
 .reactome-tab {
-  border: 1px solid #d1d5db;
-  background: #fff;
+  border: 1px solid var(--el-border-color);
+  background: var(--el-bg-color);
   padding: 4px 14px;
   border-radius: 999px;
   cursor: pointer;
@@ -525,7 +527,7 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 }
 
 .reactome-tab.active {
-  background: #0f172a;
+  background: var(--theme-solid);
   color: #fff;
 }
 
@@ -545,7 +547,7 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 
 .reactome-bar-track {
   width: 100%;
-  background: #f5f5f5;
+  background: var(--el-fill-color-light);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -570,7 +572,7 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
-  color: #777;
+  color: var(--theme-muted);
 }
 
 .reactome-export-icons {
@@ -586,12 +588,12 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 }
 
 .reactome-export-icons span:hover {
-  color: #c62828;
+  color: var(--status-danger);
 }
 
 .exporting-text {
   font-size: 13px;
-  color: #999;
+  color: var(--theme-muted);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -615,7 +617,7 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
   margin-left: 8px;
   padding: 4px 8px;
   border-radius: 6px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--el-border-color);
 }
 
 .reactome-search {
@@ -635,13 +637,13 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 
 .reactome-table-wrapper th,
 .reactome-table-wrapper td {
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--el-border-color);
   padding: 10px;
   text-align: left;
 }
 
 .reactome-table-wrapper th {
-  background: #fafafa;
+  background: var(--el-fill-color-lighter);
 }
 
 .sortable {
@@ -656,9 +658,9 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 .reactome-hover-genes {
   margin-top: 12px;
   padding: 10px;
-  border: 1px dashed #c62828;
+  border: 1px dashed var(--status-danger);
   border-radius: 8px;
-  background: #fff8f8;
+  background: var(--el-color-danger-light-9);
   font-size: 14px;
 }
 
@@ -672,8 +674,8 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 }
 
 .reactome-pagination button {
-  border: 1px solid #ccc;
-  background: #fff;
+  border: 1px solid var(--el-border-color);
+  background: var(--el-bg-color);
   padding: 4px 12px;
   border-radius: 6px;
   cursor: pointer;
@@ -688,11 +690,11 @@ watch([pageSize, searchKeyword, tableSortField, tableSortOrder], () => {
 .reactome-footnote {
   margin-top: 8px;
   font-size: 13px;
-  color: #777;
+  color: var(--theme-muted);
 }
 
 .reactome-asterisk {
-  color: #c62828;
+  color: var(--status-danger);
   margin-left: 4px;
 }
 </style>

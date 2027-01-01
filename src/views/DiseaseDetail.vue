@@ -454,7 +454,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   min-height: 400px;
-  color: #909399;
+  color: var(--theme-muted);
 }
 
 .loading-icon,
@@ -477,7 +477,7 @@ onMounted(() => {
 }
 
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 8px;
   padding: 30px;
   margin-bottom: 20px;
@@ -512,7 +512,7 @@ onMounted(() => {
 }
 
 .disease-id {
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 16px;
 }
 
@@ -542,7 +542,7 @@ onMounted(() => {
 }
 
 .info-table tr {
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .info-table tr:last-child {
@@ -552,14 +552,14 @@ onMounted(() => {
 .label-cell {
   padding: 15px 10px;
   font-weight: 600;
-  color: #606266;
+  color: var(--el-text-color-regular);
   width: 200px;
   vertical-align: top;
 }
 
 .value-cell {
   padding: 15px 10px;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .tabs-section {
@@ -573,7 +573,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   min-height: 300px;
-  color: #909399;
+  color: var(--theme-muted);
 }
 
 .tab-pagination {

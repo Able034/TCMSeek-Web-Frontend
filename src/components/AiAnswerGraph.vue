@@ -12,15 +12,18 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as echarts from 'echarts'
+import { useTheme } from '@/composables/useTheme'
 
 const props = defineProps({
   graph: { type: Object, required: true }
 })
 
 const { t } = useI18n()
+const { isDark } = useTheme()
+const labelColor = computed(() => isDark.value ? '#e5eaf3' : '#303133')
 const canvas = ref(null)
 let chart
 let resizeObserver
@@ -39,7 +42,7 @@ const renderGraph = () => {
       roam: true,
       draggable: true,
       scaleLimit: { min: 0.4, max: 4 },
-      label: { show: true, position: 'right' },
+      label: { show: true, position: 'right', color: labelColor.value },
       emphasis: { focus: 'adjacency' },
       data: nodes.map((node) => {
         const fullLabel = node.label || node.id
@@ -70,6 +73,7 @@ onMounted(() => {
 })
 
 watch(() => props.graph, renderGraph)
+watch(labelColor, color => chart?.setOption({ series: [{ label: { color } }] }))
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()

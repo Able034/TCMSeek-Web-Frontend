@@ -218,7 +218,7 @@ onBeforeUnmount(() => {
 /* Hero Section */
 .hero {
   background: var(--theme-hero);
-  color: white;
+  color: var(--hero-text);
   padding: 100px 0;
   position: relative;
   overflow: hidden;
@@ -263,15 +263,15 @@ onBeforeUnmount(() => {
   font-size: 64px;
   font-weight: 700;
   margin-bottom: 10px;
-  color: white;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  color: var(--hero-text);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .1);
 }
 
 .hero-subtitle {
   font-size: 32px;
   font-weight: 500;
   margin-bottom: 20px;
-  color: white;
+  color: var(--hero-text);
 }
 
 .hero-description {
@@ -319,7 +319,7 @@ onBeforeUnmount(() => {
   font-size: 48px;
   animation: float 3s ease-in-out infinite;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  color: white;
+  color: var(--hero-text);
 }
 
 .floating-card .el-icon {
@@ -362,7 +362,7 @@ onBeforeUnmount(() => {
 /* Features Section */
 .features {
   padding: 80px 0;
-  background: white;
+  background: var(--el-bg-color);
 }
 
 .section-title {
@@ -379,6 +379,7 @@ onBeforeUnmount(() => {
 }
 
 .feature-card {
+  background: var(--el-bg-color-overlay);
   text-align: center;
   padding: 40px 30px;
 }
@@ -400,7 +401,7 @@ onBeforeUnmount(() => {
 }
 
 .feature-card p {
-  color: #666;
+  color: var(--el-text-color-regular);
   margin-bottom: 20px;
   line-height: 1.6;
 }
@@ -413,7 +414,7 @@ onBeforeUnmount(() => {
 
 .feature-list li {
   padding: 8px 0;
-  color: #555;
+  color: var(--el-text-color-regular);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -451,7 +452,7 @@ onBeforeUnmount(() => {
 
 .stat-label {
   font-size: 18px;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 /* CTA Section */

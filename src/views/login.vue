@@ -247,7 +247,7 @@ if (rememberedAccount) {
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--theme-gradient);
+  background: var(--theme-hero);
   z-index: 0;
 }
 
@@ -276,7 +276,7 @@ if (rememberedAccount) {
   z-index: 1;
   width: 100%;
   max-width: 450px;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--theme-glass);
   backdrop-filter: blur(10px);
   border-radius: 20px;
   padding: 50px 40px;
@@ -326,7 +326,7 @@ if (rememberedAccount) {
 .brand-title {
   font-size: 2.5rem;
   font-weight: 700;
-  background: var(--theme-gradient);
+  background: var(--theme-logo);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -335,7 +335,7 @@ if (rememberedAccount) {
 
 .brand-subtitle {
   font-size: 1rem;
-  color: #666;
+  color: var(--el-text-color-regular);
   margin: 0;
   font-weight: 400;
 }
@@ -390,7 +390,7 @@ if (rememberedAccount) {
 }
 
 .login-footer :deep(.el-divider__text) {
-  color: #999;
+  color: var(--theme-muted);
   font-size: 14px;
   background-color: transparent;
 }

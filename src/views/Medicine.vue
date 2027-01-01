@@ -1167,7 +1167,7 @@ onMounted(() => {
 
 .page-description {
   font-size: 18px;
-  color: #666;
+  color: var(--el-text-color-regular);
   max-width: 800px;
   margin: 0 auto;
   line-height: 1.8;
@@ -1188,7 +1188,7 @@ onMounted(() => {
 .search-input {
   flex: 1;
   padding: 15px 20px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--el-border-color);
   border-radius: 8px;
   font-size: 16px;
   transition: all 0.3s ease;
@@ -1221,7 +1221,7 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   padding: 15px 30px;
-  background: white;
+  background: var(--el-bg-color);
   border: 2px solid var(--theme-primary);
   border-radius: 8px;
   cursor: pointer;
@@ -1299,7 +1299,7 @@ onMounted(() => {
 .academic-table-wrapper {
   overflow-x: auto;
   margin-bottom: 40px;
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
@@ -1330,9 +1330,9 @@ onMounted(() => {
 
 .academic-table td {
   padding: 14px 12px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--el-border-color);
   font-size: 13px;
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 .academic-table tbody tr:hover {
@@ -1366,13 +1366,13 @@ onMounted(() => {
 }
 
 .pinyin-cell {
-  color: #666;
+  color: var(--el-text-color-regular);
   font-size: 13px;
 }
 
 .latin-cell {
   font-style: italic;
-  color: #666;
+  color: var(--el-text-color-regular);
   font-size: 10px;
 }
 
@@ -1381,20 +1381,20 @@ onMounted(() => {
 .indication-cell {
   max-width: 300px;
   line-height: 1.6;
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 .bio-cell {
   font-size: 12px;
-  color: #555;
+  color: var(--el-text-color-regular);
   max-width: 200px;
 }
 
 .category-badge {
   display: inline-block;
   padding: 4px 10px;
-  background: #fff3e0;
-  color: #ff9800;
+  background: var(--el-color-warning-light-9);
+  color: var(--status-warning);
   border-radius: 12px;
   font-size: 12px;
   font-weight: 500;
@@ -1420,13 +1420,13 @@ onMounted(() => {
 
 /* 毒性提示保留固定语义色，不跟随主题。 */
 .toxicity-badge.safe {
-  background: #e8f5ef;
-  color: #2d8659;
+  background: var(--el-color-success-light-9);
+  color: var(--status-success);
 }
 
 .toxicity-badge.toxic {
-  background: #fff3e0;
-  color: #ff9800;
+  background: var(--el-color-warning-light-9);
+  color: var(--status-warning);
 }
 
 /* 详细信息卡片 */
@@ -1465,14 +1465,14 @@ onMounted(() => {
 .pinyin-small {
   font-size: 14px;
   font-weight: 400;
-  color: #666;
+  color: var(--el-text-color-regular);
   margin-left: 8px;
 }
 
 .latin-name {
   font-style: italic;
   font-size: 13px;
-  color: #888;
+  color: var(--theme-muted);
   margin: 0;
 }
 
@@ -1496,7 +1496,7 @@ onMounted(() => {
 }
 
 .info-row .value {
-  color: #555;
+  color: var(--el-text-color-regular);
   flex: 1;
 }
 
@@ -1556,7 +1556,7 @@ onMounted(() => {
 
 .english-name {
   font-size: 13px;
-  color: #666;
+  color: var(--el-text-color-regular);
   margin: 0;
   font-weight: 500;
 }
@@ -1616,7 +1616,7 @@ onMounted(() => {
 }
 
 .info-item .value {
-  color: #555;
+  color: var(--el-text-color-regular);
 }
 
 .category-tags {
@@ -1659,12 +1659,12 @@ onMounted(() => {
 .method-box p {
   margin: 8px 0;
   line-height: 1.8;
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 .composition-en {
   font-size: 13px;
-  color: #666;
+  color: var(--el-text-color-regular);
   font-style: italic;
 }
 
@@ -1680,12 +1680,12 @@ onMounted(() => {
 .indication-box p {
   margin: 8px 0;
   line-height: 1.8;
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 .symptom-pinyin {
   font-size: 13px;
-  color: #666;
+  color: var(--el-text-color-regular);
   margin: 4px 0 0 0;
 }
 
@@ -1701,7 +1701,7 @@ onMounted(() => {
 }
 
 .item-description p {
-  color: #666;
+  color: var(--el-text-color-regular);
   line-height: 1.8;
   margin: 0;
   text-align: justify;
@@ -1742,25 +1742,25 @@ onMounted(() => {
 }
 
 .property-tag.source {
-  background: #fff3e0;
-  border-color: #ff9800;
-  color: #ff9800;
+  background: var(--el-color-warning-light-9);
+  border-color: var(--status-warning);
+  color: var(--status-warning);
 }
 
 .item-description {
-  color: #666;
+  color: var(--el-text-color-regular);
   line-height: 1.6;
   margin-bottom: 15px;
 }
 
 .item-details {
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--el-border-color);
   padding-top: 15px;
 }
 
 .detail-row {
   padding: 6px 0;
-  color: #555;
+  color: var(--el-text-color-regular);
   line-height: 1.7;
 }
 
@@ -1788,7 +1788,7 @@ onMounted(() => {
 
 .stat-label {
   font-size: 16px;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 @media (max-width: 768px) {
@@ -1829,7 +1829,7 @@ onMounted(() => {
 
 .loading-container p {
   font-size: 16px;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 /* 空数据状态样式 */
@@ -1839,7 +1839,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  color: #999;
+  color: var(--theme-muted);
 }
 
 .empty-container p {
@@ -1861,11 +1861,11 @@ onMounted(() => {
 }
 
 .pagination-wrapper :deep(.el-pagination button:disabled) {
-  background-color: #f5f5f5;
+  background-color: var(--el-fill-color-light);
 }
 
 .pagination-wrapper :deep(.el-pager li.is-active) {
-  background-color: var(--theme-primary);
+  background-color: var(--theme-solid);
   color: white;
 }
 

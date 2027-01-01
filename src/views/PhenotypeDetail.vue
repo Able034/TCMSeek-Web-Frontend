@@ -351,7 +351,7 @@ onMounted(() => {
 <style scoped>
 .phenotype-detail-page {
   min-height: 100vh;
-  background: var(--theme-gradient);
+  background: var(--theme-hero);
   padding: 40px 20px;
 }
 
@@ -369,7 +369,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--theme-glass);
   border: none;
   border-radius: 8px;
   color: var(--theme-primary);
@@ -381,13 +381,13 @@ onMounted(() => {
 }
 
 .back-button:hover {
-  background: white;
+  background: var(--el-bg-color);
   transform: translateX(-5px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   padding: 30px;
   margin-bottom: 24px;
@@ -439,7 +439,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 14px;
 }
 
@@ -448,7 +448,7 @@ onMounted(() => {
 }
 
 .meta-item strong {
-  color: #2c3e50;
+  color: var(--el-text-color-primary);
 }
 
 .external-link {
@@ -460,7 +460,7 @@ onMounted(() => {
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  background: #f0f2f5;
+  background: var(--el-fill-color-light);
   border-radius: 6px;
   color: var(--theme-primary);
   text-decoration: none;
@@ -470,14 +470,14 @@ onMounted(() => {
 }
 
 .hpo-link:hover {
-  background: var(--theme-primary);
+  background: var(--theme-solid);
   color: white;
 }
 
 /* 统计信息 */
 .statistics-card h2 {
   font-size: 20px;
-  color: #2c3e50;
+  color: var(--el-text-color-primary);
   margin-bottom: 20px;
 }
 
@@ -522,7 +522,7 @@ onMounted(() => {
 
 .stat-label {
   font-size: 14px;
-  color: #606266;
+  color: var(--el-text-color-regular);
 }
 
 /* Tabs */
@@ -547,7 +547,7 @@ onMounted(() => {
 
 /* 表格 */
 .related-table-wrapper {
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -558,16 +558,16 @@ onMounted(() => {
 }
 
 .related-table thead {
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
 }
 
 .related-table th {
   padding: 14px 16px;
   text-align: left;
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--el-text-color-primary);
   font-size: 14px;
-  border-bottom: 2px solid #e4e7ed;
+  border-bottom: 2px solid var(--el-border-color-light);
 }
 
 .related-table tbody tr {
@@ -576,14 +576,14 @@ onMounted(() => {
 }
 
 .related-table tbody tr:hover {
-  background: #f0f2f5;
+  background: var(--el-fill-color-light);
 }
 
 .related-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid #f0f2f5;
+  border-bottom: 1px solid var(--el-border-color-lighter);
   font-size: 14px;
-  color: #606266;
+  color: var(--el-text-color-regular);
 }
 
 .id-cell {
@@ -592,7 +592,7 @@ onMounted(() => {
 }
 
 .symbol-cell strong {
-  color: #2c3e50;
+  color: var(--el-text-color-primary);
 }
 
 .description-cell {
@@ -607,7 +607,7 @@ onMounted(() => {
   padding: 20px;
   display: flex;
   justify-content: center;
-  background: #fafafa;
+  background: var(--el-fill-color-lighter);
 }
 
 /* 加载和空状态 */
@@ -620,7 +620,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 60px 20px;
-  color: #909399;
+  color: var(--theme-muted);
 }
 
 .loading-icon,
@@ -646,10 +646,10 @@ onMounted(() => {
 
 /* 图谱容器 */
 .graph-container {
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
   overflow: hidden;
-  background: #f9fafb;
+  background: var(--el-fill-color-lighter);
 }
 
 /* 响应式 */

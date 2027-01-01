@@ -601,8 +601,8 @@ import {
 } from '@/api'
 import { useI18n } from 'vue-i18n'
 import AnchorNavigation from '@/components/AnchorNavigation.vue'
-import { useTheme } from '@/composables/useTheme'
 import * as echarts from 'echarts'
+import { useChartTheme } from '@/composables/useChartTheme'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -692,6 +692,7 @@ const transcriptomicsView = ref('volcano')
 const volcanoChartRef = ref(null)
 const heatmapChartRef = ref(null)
 const herbsComparisonChartRef = ref(null)
+const { renderChart } = useChartTheme()
 let volcanoChart = null
 let heatmapChart = null
 let herbsComparisonChart = null
@@ -731,18 +732,6 @@ const synergyGeneList = ref({
   enhanced: [],
   weakened: []
 })
-
-// ECharts 以 Canvas 绘制，切换主题时只更新标题，不修改图例与数据色阶。
-const { currentTheme } = useTheme()
-let chartTitleColor
-watch(currentTheme, () => {
-  chartTitleColor = getComputedStyle(document.documentElement).getPropertyValue('--theme-dark').trim()
-  for (const chart of [volcanoChart, heatmapChart, herbsComparisonChart, vennChart, synergyChart]) {
-    if (chart && !chart.isDisposed()) {
-      chart.setOption({ title: { textStyle: { color: chartTitleColor } } })
-    }
-  }
-}, { immediate: true })
 
 // 筛选后的基因列表（全部数据）
 const filteredGeneList = computed(() => {
@@ -1296,8 +1285,7 @@ const initVolcanoPlot = () => {
       top: 10,
       textStyle: {
         fontSize: 18,
-        fontWeight: 'bold',
-        color: chartTitleColor
+        fontWeight: 'bold'
       }
     },
     tooltip: {
@@ -1433,7 +1421,7 @@ const initVolcanoPlot = () => {
     ]
   }
   
-  volcanoChart.setOption(option)
+  renderChart(volcanoChart, option)
   
   // 响应式调整
   window.addEventListener('resize', () => {
@@ -1480,8 +1468,7 @@ const initHeatmap = () => {
       top: 10,
       textStyle: {
         fontSize: 18,
-        fontWeight: 'bold',
-        color: chartTitleColor
+        fontWeight: 'bold'
       }
     },
     tooltip: {
@@ -1545,7 +1532,7 @@ const initHeatmap = () => {
     }]
   }
   
-  heatmapChart.setOption(option)
+  renderChart(heatmapChart, option)
   
   // 响应式调整
   window.addEventListener('resize', () => {
@@ -1628,8 +1615,7 @@ const initHerbsComparison = () => {
       top: 10,
       textStyle: {
         fontSize: 18,
-        fontWeight: 'bold',
-        color: chartTitleColor
+        fontWeight: 'bold'
       }
     },
     tooltip: {
@@ -1691,7 +1677,7 @@ const initHerbsComparison = () => {
     }]
   }
   
-  herbsComparisonChart.setOption(option)
+  renderChart(herbsComparisonChart, option)
   
   // 响应式调整
   window.addEventListener('resize', () => {
@@ -1718,8 +1704,7 @@ const initVennDiagram = () => {
       text: '各中药特异性与共同基因分布',
       left: 'center',
       textStyle: {
-        fontSize: 16,
-        color: chartTitleColor
+        fontSize: 16
       }
     },
     tooltip: {
@@ -1765,7 +1750,7 @@ const initVennDiagram = () => {
     ]
   }
   
-  vennChart.setOption(option)
+  renderChart(vennChart, option)
   
   window.addEventListener('resize', () => {
     vennChart?.resize()
@@ -1813,8 +1798,7 @@ const initSynergyChart = () => {
       text: '方剂 vs 中药协同效应',
       left: 'center',
       textStyle: {
-        fontSize: 18,
-        color: chartTitleColor
+        fontSize: 18
       }
     },
     tooltip: {
@@ -1877,7 +1861,7 @@ const initSynergyChart = () => {
     ]
   }
   
-  synergyChart.setOption(option)
+  renderChart(synergyChart, option)
   
   window.addEventListener('resize', () => {
     synergyChart?.resize()
@@ -1973,7 +1957,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
@@ -2004,7 +1988,7 @@ onMounted(() => {
 
 /* 卡片通用样式 */
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   margin-bottom: 24px;
@@ -2040,7 +2024,7 @@ onMounted(() => {
 
 .pinyin {
   font-size: 18px;
-  color: #666;
+  color: var(--el-text-color-regular);
   font-style: italic;
 }
 
@@ -2071,11 +2055,11 @@ onMounted(() => {
 .info-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--el-bg-color);
 }
 
 .info-table tr {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .info-table tr:last-child {
@@ -2093,7 +2077,7 @@ onMounted(() => {
 
 .value-cell {
   padding: 16px 20px;
-  color: #333;
+  color: var(--el-text-color-primary);
   line-height: 1.8;
 }
 
@@ -2103,7 +2087,7 @@ onMounted(() => {
 }
 
 .en-text {
-  color: #666;
+  color: var(--el-text-color-regular);
   font-style: italic;
   margin-top: 8px;
 }
@@ -2151,7 +2135,7 @@ onMounted(() => {
 }
 
 :deep(.el-table td) {
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
@@ -2162,7 +2146,7 @@ onMounted(() => {
 :deep(.el-tabs__item) {
   font-size: 16px;
   font-weight: 500;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 :deep(.el-tabs__item.is-active) {
@@ -2294,7 +2278,7 @@ onMounted(() => {
 
 .stat-label {
   font-size: 14px;
-  color: #666;
+  color: var(--el-text-color-regular);
   margin-top: 4px;
 }
 
@@ -2449,7 +2433,7 @@ onMounted(() => {
   align-items: center;
   gap: 20px;
   padding: 24px;
-  background: linear-gradient(135deg, #ffffff 0%, var(--theme-surface) 100%);
+  background: linear-gradient(135deg, var(--el-bg-color) 0%, var(--theme-surface) 100%);
   border-radius: 12px;
   border: 2px solid var(--theme-soft);
   transition: all 0.3s ease;
@@ -2496,7 +2480,7 @@ onMounted(() => {
 
 .synergy-label {
   font-size: 14px;
-  color: #666;
+  color: var(--el-text-color-regular);
   margin-top: 4px;
 }
 

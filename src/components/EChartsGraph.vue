@@ -52,6 +52,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { RefreshRight, ZoomIn, ZoomOut } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import * as echarts from 'echarts'
+import { useTheme } from '@/composables/useTheme'
 
 const props = defineProps({
   graph: { type: Object, required: true },
@@ -60,6 +61,8 @@ const props = defineProps({
 })
 const emit = defineEmits(['recenter'])
 const { t } = useI18n()
+const { isDark } = useTheme()
+const edgeText = computed(() => isDark.value ? '#c4cfde' : '#56626e')
 const container = ref(null)
 const seriesId = 'neo4j-graph'
 const showEdges = ref(false)
@@ -153,7 +156,7 @@ function renderGraph() {
       scaleLimit: { min: 0.25, max: 8 },
       nodeScaleRatio: 0.7,
       label: { show: props.showLabels, position: 'inside', color: '#172630', width: 24, overflow: 'truncate', fontSize: 8 },
-      edgeLabel: { show: showEdges.value, formatter: ({ data }) => data.edge.relation, fontSize: 8, color: '#56626e' },
+      edgeLabel: { show: showEdges.value, formatter: ({ data }) => data.edge.relation, fontSize: 8, color: edgeText.value },
       emphasis: { focus: 'adjacency', label: { show: true }, edgeLabel: { show: true }, lineStyle: { width: 2, opacity: 0.95 } },
       lineStyle: { color: '#8191a2', opacity: 0.52, width: 0.8 },
       edgeSymbol: ['none', 'arrow'],
@@ -212,6 +215,9 @@ watch(() => props.graph, () => {
 watch(() => props.showLabels, show => {
   chart?.setOption({ series: [{ id: seriesId, label: { show } }] })
 })
+watch(edgeText, color => {
+  chart?.setOption({ series: [{ id: seriesId, edgeLabel: { color } }] })
+})
 watch(showEdges, show => {
   chart?.setOption({ series: [{ id: seriesId, edgeLabel: { show } }] })
 })
@@ -254,7 +260,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 10px;
   right: 12px;
-  background: #fff;
+  background: var(--el-bg-color);
   border: 1px solid var(--theme-line);
   border-radius: 4px;
   padding: 5px 8px;
@@ -267,8 +273,8 @@ onBeforeUnmount(() => {
   padding: 17px;
   border: 1px solid var(--theme-line);
   border-radius: 4px;
-  background: #fff;
-  color: #28323c;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-primary);
   overflow-wrap: anywhere;
 }
 
@@ -295,17 +301,17 @@ onBeforeUnmount(() => {
 .counts { margin: 22px 0 0; font-size: 0.9rem; }
 .endpoints { font-size: 0.85rem; }
 .properties { margin-top: 14px; }
-.properties dt { color: #405565; font: 600 0.76rem monospace; }
+.properties dt { color: var(--el-text-color-regular); font: 600 0.76rem monospace; }
 .properties dd {
   white-space: pre-wrap;
   margin: 3px 0 10px;
   padding: 6px 0 10px;
-  border-bottom: 1px solid #edf1f4;
+  border-bottom: 1px solid var(--el-border-color-lighter);
   font-size: 0.84rem;
 }
 
 .hint {
-  color: #566675;
+  color: var(--el-text-color-regular);
   margin: 8px 0 0;
   font-size: 0.85rem;
 }

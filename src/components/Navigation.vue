@@ -277,7 +277,7 @@ watch(() => route.path, () => {
   top: 0;
   left: 0;
   right: 0;
-  background: white;
+  background: var(--el-bg-color);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   z-index: 1000;
 }
@@ -303,7 +303,7 @@ watch(() => route.path, () => {
 .logo {
   font-size: 28px;
   font-weight: 700;
-  background: var(--theme-gradient);
+  background: var(--theme-logo);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -311,7 +311,7 @@ watch(() => route.path, () => {
 }
 .subtitle {
   font-size: 12px;
-  color: #666;
+  color: var(--el-text-color-regular);
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -341,7 +341,7 @@ watch(() => route.path, () => {
   padding: 12px clamp(12px, 4vw - 32px, 24px);
   white-space: nowrap;
   text-decoration: none;
-  color: #333;
+  color: var(--el-text-color-primary);
   border-radius: 8px;
   transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   font-weight: 500;
@@ -392,12 +392,12 @@ watch(() => route.path, () => {
 .user-account {
   font-size: 14px;
   font-weight: 600;
-  color: #333;
+  color: var(--el-text-color-primary);
   margin-bottom: 4px;
 }
 .user-role {
   font-size: 12px;
-  color: #999;
+  color: var(--theme-muted);
   text-transform: capitalize;
 }
 .login-btn {
@@ -464,7 +464,7 @@ watch(() => route.path, () => {
     max-height: calc(100dvh - 80px);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: white;
+    background: var(--el-bg-color);
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
   }
   .nav-menu.mobile-menu-open {

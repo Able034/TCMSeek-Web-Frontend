@@ -723,7 +723,7 @@ function getErrorMessage(error, fallback) {
 
 .login-hint {
   font-size: 12px;
-  color: #888;
+  color: var(--theme-muted);
   margin-bottom: 12px;
 }
 
@@ -740,7 +740,7 @@ function getErrorMessage(error, fallback) {
 }
 
 .module-desc {
-  color: #666;
+  color: var(--el-text-color-regular);
   margin: 8px 0;
 }
 
@@ -753,7 +753,7 @@ function getErrorMessage(error, fallback) {
 .info-list li {
   margin-bottom: 6px;
   font-size: 14px;
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 .section-title {
@@ -776,14 +776,14 @@ function getErrorMessage(error, fallback) {
 }
 
 .status-meta li {
-  color: #555;
+  color: var(--el-text-color-regular);
   font-size: 13px;
   margin-bottom: 4px;
 }
 
 .status-hint {
   font-size: 12px;
-  color: #999;
+  color: var(--theme-muted);
   margin-bottom: 10px;
 }
 
@@ -819,7 +819,7 @@ function getErrorMessage(error, fallback) {
 
 .section-header span {
   font-size: 12px;
-  color: #888;
+  color: var(--theme-muted);
 }
 
 .loading-dialog__content {

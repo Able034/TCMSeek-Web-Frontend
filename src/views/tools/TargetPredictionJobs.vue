@@ -374,7 +374,7 @@ function getErrorMessage(error, fallback) {
 
 .login-hint {
   font-size: 12px;
-  color: #888;
+  color: var(--theme-muted);
   margin-bottom: 12px;
 }
 
@@ -392,7 +392,7 @@ function getErrorMessage(error, fallback) {
 
 .info-list li {
   margin-bottom: 6px;
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 .section-title {

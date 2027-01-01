@@ -149,7 +149,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 
 .page-description {
   font-size: 18px;
-  color: #666;
+  color: var(--el-text-color-regular);
   max-width: 800px;
   margin: 0 auto;
   line-height: 1.8;
@@ -184,7 +184,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 }
 
 .info-card p {
-  color: #666;
+  color: var(--el-text-color-regular);
   line-height: 1.6;
 }
 
@@ -206,7 +206,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 }
 
 .feature-item {
-  background: white;
+  background: var(--el-bg-color);
   padding: 30px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -234,7 +234,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 }
 
 .feature-item p {
-  color: #666;
+  color: var(--el-text-color-regular);
   line-height: 1.7;
 }
 
@@ -282,7 +282,7 @@ import { Cpu, MagicStick, Reading, Aim, School, FirstAidKit, GoodsFilled } from 
 }
 
 .case-card p {
-  color: #666;
+  color: var(--el-text-color-regular);
   line-height: 1.6;
 }
 </style>

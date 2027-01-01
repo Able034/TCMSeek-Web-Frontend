@@ -721,7 +721,7 @@ const selectDiseaseTopGenes = () => {
 }
 
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 20px;
   padding: 32px;
   margin-bottom: 32px;
@@ -743,12 +743,12 @@ const selectDiseaseTopGenes = () => {
 .hero h1 {
   margin: 0;
   font-size: 32px;
-  color: #111827;
+  color: var(--el-text-color-primary);
 }
 
 .hero-subtitle {
   margin: 12px 0 20px;
-  color: #6b7280;
+  color: var(--theme-muted);
   font-size: 16px;
 }
 
@@ -759,7 +759,7 @@ const selectDiseaseTopGenes = () => {
 
 .hero-meta .divider {
   margin: 0 8px;
-  color: #c5cbd0;
+  color: var(--el-text-color-placeholder);
 }
 
 .analysis-card {
@@ -791,7 +791,7 @@ const selectDiseaseTopGenes = () => {
 
 .label-row label {
   font-weight: 600;
-  color: #1f2a37;
+  color: var(--el-text-color-primary);
 }
 
 .count-tag {
@@ -805,12 +805,12 @@ const selectDiseaseTopGenes = () => {
 
 .input-hint {
   font-size: 12px;
-  color: #8b92a3;
+  color: var(--theme-muted);
   margin-top: 8px;
 }
 
 .input-hint.muted {
-  color: #9ca3af;
+  color: var(--theme-muted);
 }
 
 .mt-24 {
@@ -839,7 +839,7 @@ const selectDiseaseTopGenes = () => {
 
 .result-subtitle {
   margin: 4px 0 0;
-  color: #6b7280;
+  color: var(--theme-muted);
   font-size: 13px;
 }
 
@@ -852,7 +852,7 @@ const selectDiseaseTopGenes = () => {
 .compound-label,
 .disease-label {
   font-weight: 600;
-  color: #1f2a37;
+  color: var(--el-text-color-primary);
   margin-bottom: 6px;
 }
 
@@ -871,13 +871,13 @@ const selectDiseaseTopGenes = () => {
 .compound-option-name,
 .disease-option-name {
   font-weight: 600;
-  color: #1f2937;
+  color: var(--el-text-color-primary);
 }
 
 .compound-option-meta,
 .disease-option-meta {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--theme-muted);
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -895,14 +895,14 @@ const selectDiseaseTopGenes = () => {
 .compound-summary-name,
 .disease-summary-name {
   font-weight: 600;
-  color: #111827;
+  color: var(--el-text-color-primary);
 }
 
 .compound-summary-chip,
 .disease-summary-chip {
   font-size: 12px;
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-regular);
   padding: 2px 10px;
   border-radius: 999px;
 }
@@ -910,9 +910,9 @@ const selectDiseaseTopGenes = () => {
 .gene-preview-card {
   margin-top: 12px;
   padding: 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 12px;
-  background: #fafbff;
+  background: var(--el-fill-color-lighter);
 }
 
 .preview-header {
@@ -920,12 +920,12 @@ const selectDiseaseTopGenes = () => {
   justify-content: space-between;
   align-items: center;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--el-text-color-primary);
   margin-bottom: 12px;
 }
 
 .gene-preview-loading {
-  color: #6b7280;
+  color: var(--theme-muted);
   font-size: 13px;
 }
 
@@ -938,7 +938,7 @@ const selectDiseaseTopGenes = () => {
   justify-content: space-between;
   align-items: center;
   font-size: 13px;
-  color: #374151;
+  color: var(--el-text-color-regular);
   margin-bottom: 8px;
 }
 
@@ -949,8 +949,8 @@ const selectDiseaseTopGenes = () => {
   max-height: 220px;
   overflow-y: auto;
   padding: 8px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
 }
 

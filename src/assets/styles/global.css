@@ -9,9 +9,22 @@ body {
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f5f7fa;
-  color: #333;
+  color: var(--el-text-color-primary);
   line-height: 1.6;
+}
+
+html[data-theme] body {
+  background: var(--el-bg-color-page);
+}
+
+/* 原生表单与 Element Plus 输入框采用相同的文字和占位色。 */
+:where(input[type="text"], textarea, select) {
+  color: var(--el-text-color-primary);
+  background-color: var(--el-bg-color);
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--theme-muted);
 }
 
 #app {
@@ -27,7 +40,7 @@ body {
 
 /* 通用卡片样式 */
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -61,13 +74,13 @@ body {
 }
 
 .btn-secondary {
-  background: white;
+  background: var(--el-bg-color);
   color: var(--theme-primary);
   border: 2px solid var(--theme-primary);
 }
 
 .btn-secondary:hover {
-  background: var(--theme-primary);
+  background: var(--theme-solid);
   color: white;
 }
 
@@ -84,7 +97,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--el-fill-color-light);
 }
 
 ::-webkit-scrollbar-thumb {

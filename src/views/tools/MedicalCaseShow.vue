@@ -218,7 +218,7 @@ onMounted(() => {
 .search-input {
   flex: 1;
   padding: 15px 20px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--el-border-color);
   border-radius: 8px;
   font-size: 16px;
   transition: all 0.3s ease;
@@ -246,7 +246,7 @@ onMounted(() => {
 .academic-table-wrapper {
   overflow-x: auto;
   margin-bottom: 40px;
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
@@ -277,9 +277,9 @@ onMounted(() => {
 
 .academic-table td {
   padding: 14px 12px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--el-border-color);
   font-size: 13px;
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 .academic-table tbody tr:hover {
@@ -333,7 +333,7 @@ onMounted(() => {
 
 .loading-container p {
   font-size: 16px;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 /* 空数据状态样式 */
@@ -343,7 +343,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  color: #999;
+  color: var(--theme-muted);
 }
 
 .empty-container p {
@@ -365,11 +365,11 @@ onMounted(() => {
 }
 
 .pagination-wrapper :deep(.el-pagination button:disabled) {
-  background-color: #f5f5f5;
+  background-color: var(--el-fill-color-light);
 }
 
 .pagination-wrapper :deep(.el-pager li.is-active) {
-  background-color: var(--theme-primary);
+  background-color: var(--theme-solid);
   color: white;
 }
 

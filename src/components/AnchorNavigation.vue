@@ -146,7 +146,7 @@ onUnmounted(() => {
 }
 
 .anchor-card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
   padding: 20px;
@@ -175,7 +175,7 @@ onUnmounted(() => {
   padding: 8px 10px;
   border-radius: 8px;
   cursor: pointer;
-  color: #666;
+  color: var(--el-text-color-regular);
   transition: all 0.2s ease;
 }
 
@@ -194,7 +194,7 @@ onUnmounted(() => {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #c0c4cc;
+  background: var(--el-text-color-placeholder);
   flex-shrink: 0;
 }
 

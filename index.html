@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 在样式和绘图库加载前先设置浏览器画布颜色，挂载后由主题样式接管。 -->
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        const mode = localStorage.getItem('tcmseek-display-mode')
+        if (mode === 'light' || mode === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = mode
+        }
+      } catch {
+        // 存储不可用时由浏览器跟随系统。
+      }
+    </script>
     <title>TCMSeek - 中医药大模型知识图谱平台</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

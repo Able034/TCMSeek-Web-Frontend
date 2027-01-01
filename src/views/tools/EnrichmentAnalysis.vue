@@ -350,7 +350,7 @@ const formatScore = (value) => {
 }
 
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 20px;
   padding: 32px;
   margin-bottom: 32px;
@@ -375,7 +375,7 @@ const formatScore = (value) => {
 }
 
 .hero-subtitle {
-  color: #5c5f62;
+  color: var(--el-text-color-regular);
   font-size: 16px;
   margin: 0 0 12px;
   line-height: 1.6;
@@ -388,7 +388,7 @@ const formatScore = (value) => {
 
 .hero-meta .divider {
   margin: 0 8px;
-  color: #c5cbd0;
+  color: var(--el-text-color-placeholder);
 }
 
 .analysis-card {
@@ -420,7 +420,7 @@ const formatScore = (value) => {
 
 .label-row label {
   font-weight: 600;
-  color: #1f2a37;
+  color: var(--el-text-color-primary);
 }
 
 .count-tag {
@@ -430,7 +430,7 @@ const formatScore = (value) => {
 
 .input-hint {
   font-size: 12px;
-  color: #8b92a3;
+  color: var(--theme-muted);
   margin-top: 8px;
 }
 
@@ -464,7 +464,7 @@ const formatScore = (value) => {
 
 .result-subtitle {
   margin: 4px 0 0;
-  color: #6b7280;
+  color: var(--theme-muted);
   font-size: 13px;
 }
 

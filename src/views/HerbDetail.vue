@@ -465,6 +465,7 @@ import {
   getHerbTranscriptomicsStatistics
 } from '@/api'
 import * as echarts from 'echarts'
+import { useChartTheme } from '@/composables/useChartTheme'
 import { useI18n } from 'vue-i18n'
 import SigmaGraph from '@/components/SigmaGraph.vue'
 import AnchorNavigation from '@/components/AnchorNavigation.vue'
@@ -561,6 +562,7 @@ const statistics = ref({})
 const transcriptomicsView = ref('volcano')
 const volcanoChartRef = ref(null)
 const heatmapChartRef = ref(null)
+const { renderChart } = useChartTheme()
 let volcanoChart = null
 let heatmapChart = null
 
@@ -1121,7 +1123,7 @@ const initVolcanoPlot = () => {
     animation: false
   }
 
-  volcanoChart.setOption(option)
+  renderChart(volcanoChart, option)
 }
 
 // 初始化热图
@@ -1226,7 +1228,7 @@ const initHeatmap = () => {
     animation: false
   }
 
-  heatmapChart.setOption(option)
+  renderChart(heatmapChart, option)
 }
 
 // 处理基因列表分页
@@ -1432,7 +1434,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
@@ -1464,7 +1466,7 @@ onMounted(() => {
 
 /* 卡片通用样式 */
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   margin-bottom: 24px;
@@ -1500,13 +1502,13 @@ onMounted(() => {
 
 .pinyin {
   font-size: 18px;
-  color: #666;
+  color: var(--el-text-color-regular);
   font-style: italic;
 }
 
 .latin {
   font-size: 16px;
-  color: #999;
+  color: var(--theme-muted);
 }
 
 .id-badge {
@@ -1536,11 +1538,11 @@ onMounted(() => {
 .info-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--el-bg-color);
 }
 
 .info-table tr {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .info-table tr:last-child {
@@ -1558,7 +1560,7 @@ onMounted(() => {
 
 .value-cell {
   padding: 16px 20px;
-  color: #333;
+  color: var(--el-text-color-primary);
   line-height: 1.8;
 }
 
@@ -1610,7 +1612,7 @@ onMounted(() => {
 }
 
 :deep(.el-table td) {
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
@@ -1621,7 +1623,7 @@ onMounted(() => {
 :deep(.el-tabs__item) {
   font-size: 16px;
   font-weight: 500;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 :deep(.el-tabs__item.is-active) {
@@ -1704,7 +1706,7 @@ onMounted(() => {
   align-items: center;
   gap: 16px;
   padding: 20px;
-  background: linear-gradient(135deg, #ffffff 0%, var(--theme-surface) 100%);
+  background: linear-gradient(135deg, var(--el-bg-color) 0%, var(--theme-surface) 100%);
   border-radius: 12px;
   border: 2px solid var(--theme-soft);
   transition: all 0.3s ease;
@@ -1754,7 +1756,7 @@ onMounted(() => {
 
 .stat-label {
   font-size: 14px;
-  color: #666;
+  color: var(--el-text-color-regular);
   margin-top: 4px;
 }
 

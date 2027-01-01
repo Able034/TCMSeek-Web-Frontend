@@ -9,7 +9,7 @@
       ref="trigger"
       type="button"
       class="theme-trigger"
-      :aria-label="t('theme.toggle', { color: t(`theme.${currentTheme}`) })"
+      :aria-label="t('theme.toggle', { color: t(`theme.${currentTheme}`), mode: t(`theme.${displayMode}`) })"
       :title="t('theme.title')"
       :aria-expanded="open"
       aria-controls="theme-panel"
@@ -31,16 +31,31 @@
           <el-icon><Close /></el-icon>
         </button>
       </header>
-      <div class="palette" role="radiogroup" aria-labelledby="theme-title">
-        <label v-for="id in themes" :key="id" class="option">
-          <input type="radio" name="theme" :value="id" :checked="id === currentTheme" @change="setTheme(id)">
-          <span class="swatch" :data-theme="id" aria-hidden="true">
-            <el-icon v-if="id === currentTheme"><Check /></el-icon>
+      <h3 id="mode-title">{{ t('theme.mode') }}</h3>
+      <div class="modes" role="radiogroup" aria-labelledby="mode-title">
+        <label v-for="mode in displayModes" :key="mode">
+          <input type="radio" name="display-mode" :value="mode" :checked="mode === displayMode" @change="setDisplayMode(mode)">
+          <span class="mode">
+            <el-icon aria-hidden="true"><component :is="modeIcons[mode]" /></el-icon>
+            {{ t(`theme.${mode}`) }}
           </span>
-          <span class="name">{{ t(`theme.${id}`) }}</span>
         </label>
       </div>
-      <button type="button" class="reset" @click="setTheme(defaultTheme)">
+      <div class="palettes" role="radiogroup" :aria-label="t('theme.palette')">
+        <div v-for="(colors, group) in palettes" :key="group" :class="group">
+          <h3>{{ t(`theme.${group}`) }}</h3>
+          <div class="palette">
+            <label v-for="id in colors" :key="id" class="option">
+              <input type="radio" name="theme" :value="id" :checked="id === currentTheme" @change="setTheme(id)">
+              <span class="swatch" :data-theme="id" aria-hidden="true">
+                <el-icon v-if="id === currentTheme"><Check /></el-icon>
+              </span>
+              <span class="name">{{ t(`theme.${id}`) }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="reset" @click="resetAppearance">
         <el-icon><RefreshLeft /></el-icon>{{ t('theme.reset') }}
       </button>
     </section>
@@ -51,12 +66,13 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ClickOutside as vClickOutside } from 'element-plus'
-import { Check, Close, RefreshLeft } from '@element-plus/icons-vue'
+import { Check, Close, Monitor, Moon, RefreshLeft, Sunny } from '@element-plus/icons-vue'
 import { useTheme } from '@/composables/useTheme'
 
 const emit = defineEmits(['open'])
 const { t } = useI18n()
-const { themes, currentTheme, defaultTheme, setTheme } = useTheme()
+const modeIcons = { light: Sunny, dark: Moon, system: Monitor }
+const { palettes, displayModes, currentTheme, displayMode, setTheme, setDisplayMode, resetAppearance } = useTheme()
 const open = ref(false)
 const trigger = ref(null)
 
@@ -108,24 +124,25 @@ button:hover, .theme-trigger[aria-expanded="true"] {
   color: var(--theme-dark);
 }
 
-button:focus-visible, input:focus-visible ~ .name {
+button:focus-visible, input:focus-visible + span {
   outline: 2px solid var(--theme-primary);
-  outline-offset: 3px;
+  outline-offset: 5px;
 }
 
 .theme-panel {
   position: absolute;
   top: calc(100% + 12px);
   right: 0;
-  width: min(348px, calc(100vw - 32px));
+  width: min(370px, calc(100vw - 32px));
   max-height: calc(100vh - 92px);
   max-height: calc(100dvh - 92px);
   overflow-y: auto;
-  padding: 12px 16px 8px;
+  overscroll-behavior: contain;
+  padding: 14px 18px 10px;
   border-radius: 16px;
   border: 1px solid var(--theme-line);
-  background: white;
-  box-shadow: 0 12px 36px rgba(20, 32, 45, .14), 0 2px 6px rgba(20, 32, 45, .05);
+  background: var(--el-bg-color-overlay);
+  box-shadow: 0 12px 36px rgba(10, 18, 30, .18), 0 2px 6px rgba(10, 18, 30, .06);
 }
 
 header {
@@ -134,34 +151,29 @@ header {
   align-items: center;
 }
 
-h2 { font-size: 16px; }
+h2 { font-size: 17px; color: var(--theme-ink); }
+h3 { font-size: 13px; color: var(--theme-text); margin: 14px 0 10px; }
 .close { width: 32px; height: 32px; }
 
-.palette {
+.modes, .palette {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px 4px;
-  padding: 16px 0 18px;
-  border-bottom: 1px solid var(--theme-line);
 }
 
-.option {
+.modes {
+  gap: 3px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--el-fill-color-light);
+}
+
+label {
   position: relative;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 10px;
   color: var(--theme-text);
   text-align: center;
   font-size: 13px;
   line-height: 1.35;
   cursor: pointer;
-}
-
-.option:lang(en) { font-size: 12px; }
-
-@media (max-width: 360px) {
-  .palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* 保留原生单选框的方向键操作和读屏语义。 */
@@ -172,28 +184,70 @@ input {
   opacity: 0;
 }
 
+.mode {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: 8px;
+}
+
+.mode .el-icon { font-size: 16px; }
+label:hover .mode { color: var(--theme-dark); }
+input:checked + .mode {
+  background: var(--el-bg-color-overlay);
+  box-shadow: inset 0 0 0 1px var(--theme-border), 0 1px 5px rgba(10, 18, 30, .12);
+}
+
+.palettes {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--theme-line);
+}
+
+.palette {
+  gap: 12px 6px;
+  padding-top: 3px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.option:lang(en) { font-size: 12px; }
+
 .swatch {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  font-size: 21px;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
   color: white;
   background: var(--theme-gradient);
   border-radius: 50%;
-  box-shadow: 0 3px 7px rgba(var(--theme-rgb), .17);
+  box-shadow: 0 2px 5px rgba(var(--theme-rgb), .15);
   transition: box-shadow 160ms ease;
 }
 
-.option:hover .swatch {
-  box-shadow: 0 0 0 5px var(--theme-soft);
+.gradients .swatch {
+  width: 82%;
+  border-radius: 9px;
+  background: var(--theme-hero);
+  color: var(--hero-text);
+}
+
+.option:hover input:not(:checked) + .swatch {
+  box-shadow: 0 0 0 4px var(--el-fill-color);
 }
 
 input:checked + .swatch {
-  box-shadow: 0 0 0 3px white, 0 0 0 5px var(--theme-primary);
+  box-shadow: 0 0 0 2px var(--el-bg-color-overlay), 0 0 0 4px var(--theme-primary);
 }
 
-input:checked ~ .name {
+input:checked + .mode, input:checked ~ .name {
   font-weight: 600;
   color: var(--theme-dark);
 }
@@ -205,5 +259,11 @@ input:checked ~ .name {
   min-height: 36px;
   font-size: 13px;
   color: var(--theme-dark);
+}
+
+@media (max-width: 380px) {
+  .theme-panel { padding-inline: 12px; }
+  .mode { font-size: 12px; gap: 3px; }
+  .option:lang(en) { font-size: 11px; }
 }
 </style>

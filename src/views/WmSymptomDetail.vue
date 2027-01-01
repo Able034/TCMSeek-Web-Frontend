@@ -360,7 +360,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   min-height: 400px;
-  color: #909399;
+  color: var(--theme-muted);
 }
 
 .wm-symptom-detail-page .loading-icon,
@@ -383,7 +383,7 @@ onMounted(async () => {
 }
 
 .wm-symptom-detail-page .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 8px;
   padding: 30px;
   margin-bottom: 20px;
@@ -447,7 +447,7 @@ onMounted(async () => {
 }
 
 .wm-symptom-detail-page .info-table tr {
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .wm-symptom-detail-page .info-table tr:last-child {
@@ -457,14 +457,14 @@ onMounted(async () => {
 .wm-symptom-detail-page .info-table .label-cell {
   padding: 15px 10px;
   font-weight: 600;
-  color: #606266;
+  color: var(--el-text-color-regular);
   width: 200px;
   vertical-align: top;
 }
 
 .wm-symptom-detail-page .info-table .value-cell {
   padding: 15px 10px;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .wm-symptom-detail-page .related-tabs :deep(.el-tabs__header) {
@@ -483,7 +483,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   min-height: 300px;
-  color: #909399;
+  color: var(--theme-muted);
 }
 
 .wm-symptom-detail-page .related-tabs :deep(.el-table) {

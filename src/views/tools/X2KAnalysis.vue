@@ -1662,7 +1662,7 @@ export default {
 .bargraph {
   min-height: 720px;
   width: 100%;
-  background: #fff;
+  background: var(--el-bg-color);
 }
 
 .bargraph svg {
@@ -1673,14 +1673,14 @@ export default {
 
 .card-body {
   min-height: 720px;
-  background: #fff;
+  background: var(--el-bg-color);
   position: relative;
 }
 
 .card-body.h-100 {
   height: 100%;
   min-height: 720px;
-  background: #fff;
+  background: var(--el-bg-color);
   position: relative;
 }
 
@@ -1699,11 +1699,25 @@ export default {
   position: relative;
   width: 100%;
   height: 100%;
-  background: #fff;
+  background: var(--el-bg-color);
 }
 
-.zoom-controls rect:hover {
-  fill: #f0f0f0;
+/* 只在页面内覆盖 D3 标签，导出的 SVG/PNG 仍使用原始颜色。 */
+.bargraph :deep(text),
+.card-body :deep(.labels text),
+.card-body :deep(.legend text),
+.card-body :deep(.zoom-controls text) {
+  fill: var(--el-text-color-primary);
+}
+
+.card-body :deep(.legend > rect),
+.card-body :deep(.zoom-controls rect) {
+  fill: var(--el-bg-color-overlay);
+  stroke: var(--el-border-color);
+}
+
+.card-body :deep(.zoom-controls rect:hover) {
+  fill: var(--el-fill-color);
 }
 
 .legend {
@@ -1719,7 +1733,7 @@ export default {
 }
 
 :deep(.el-table th) {
-  background-color: #f5f7fa;
+  background-color: var(--el-fill-color-light);
   font-weight: 600;
 }
 

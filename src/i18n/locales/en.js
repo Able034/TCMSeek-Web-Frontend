@@ -3,16 +3,29 @@ import { pa } from "element-plus/es/locales.mjs";
 
 export default {
   theme: {
-    title: 'Theme color',
-    toggle: 'Change theme, currently {color}',
-    close: 'Close theme panel',
-    reset: 'Restore default theme',
+    title: 'Appearance',
+    toggle: 'Appearance, {color}, {mode}',
+    close: 'Close appearance settings',
+    reset: 'Reset appearance',
+    mode: 'Display mode',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System',
+    palette: 'Theme color',
+    classic: 'Classic',
+    gradients: 'Gradients',
     herbal: 'Herbal Green',
     porcelain: 'Porcelain Blue',
     perilla: 'Perilla Purple',
     agarwood: 'Agarwood Brown',
     cinnabar: 'Cinnabar Red',
-    ink: 'Ink Gray'
+    ink: 'Ink Gray',
+    lagoon: 'Mint Lagoon',
+    iris: 'Blue Iris',
+    wisteria: 'Wisteria',
+    peach: 'Peach Bloom',
+    sunrise: 'Sunrise',
+    dusk: 'Violet Dusk'
   },
   languageLabels: {
     bilingual: 'En-中',

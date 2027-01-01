@@ -411,7 +411,7 @@ import {
   gap: 10px;
   font-size: 1.3rem;
   font-weight: bold;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .card-header .el-icon {
@@ -422,7 +422,7 @@ import {
 .section-desc {
   font-size: 1rem;
   line-height: 1.8;
-  color: #606266;
+  color: var(--el-text-color-regular);
   margin-bottom: 20px;
 }
 
@@ -432,7 +432,7 @@ import {
 
 .info-box {
   padding: 20px;
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
   border-radius: 8px;
   text-align: center;
   height: 100%;
@@ -446,11 +446,11 @@ import {
 
 .info-box h3 {
   margin: 10px 0;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .info-box p {
-  color: #606266;
+  color: var(--el-text-color-regular);
   line-height: 1.6;
 }
 
@@ -464,7 +464,7 @@ import {
 .quick-nav h3 {
   text-align: center;
   margin: 0 0 20px 0;
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 1.2rem;
 }
 
@@ -499,7 +499,7 @@ import {
 
 .collapse-content {
   padding: 10px 0;
-  color: #606266;
+  color: var(--el-text-color-regular);
   line-height: 1.8;
 }
 
@@ -523,14 +523,14 @@ import {
 .steps-box {
   margin-top: 15px;
   padding: 15px;
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
   border-radius: 8px;
 }
 
 .action-box {
   margin-top: 20px;
   padding-top: 15px;
-  border-top: 1px dashed #dcdfe6;
+  border-top: 1px dashed var(--el-border-color);
   text-align: center;
 }
 
@@ -546,7 +546,7 @@ import {
 .faq-item {
   margin-bottom: 25px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .faq-item:last-child {
@@ -559,7 +559,7 @@ import {
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 1.05rem;
 }
 
@@ -572,7 +572,7 @@ import {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: #606266;
+  color: var(--el-text-color-regular);
   line-height: 1.8;
   padding-left: 28px;
 }
@@ -584,7 +584,7 @@ import {
 }
 
 .lab-card {
-  background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf0 100%);
+  background: linear-gradient(135deg, var(--el-fill-color-light) 0%, var(--el-fill-color) 100%);
 }
 
 .lab-content {
@@ -598,12 +598,12 @@ import {
 
 .lab-name h2 {
   margin: 0 0 5px 0;
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 2rem;
 }
 
 .lab-name-en {
-  color: #909399;
+  color: var(--theme-muted);
   font-style: italic;
   margin: 0;
 }
@@ -611,7 +611,7 @@ import {
 .lab-intro {
   font-size: 1.05rem;
   line-height: 1.8;
-  color: #606266;
+  color: var(--el-text-color-regular);
   text-align: center;
 }
 
@@ -624,7 +624,7 @@ import {
   align-items: center;
   gap: 10px;
   margin-bottom: 15px;
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 1.3rem;
 }
 
@@ -633,7 +633,7 @@ import {
 }
 
 .lab-section p {
-  color: #606266;
+  color: var(--el-text-color-regular);
   line-height: 1.8;
 }
 
@@ -655,7 +655,7 @@ import {
   align-items: center;
   gap: 10px;
   padding: 10px 0;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 1rem;
 }
 
@@ -678,7 +678,7 @@ import {
 .tech-box {
   text-align: center;
   padding: 30px 20px;
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
   border-radius: 8px;
   height: 100%;
   transition: transform 0.3s, box-shadow 0.3s;
@@ -697,12 +697,12 @@ import {
 
 .tech-box h3 {
   margin: 10px 0;
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 1.2rem;
 }
 
 .tech-box p {
-  color: #606266;
+  color: var(--el-text-color-regular);
   line-height: 1.6;
   font-size: 0.95rem;
 }

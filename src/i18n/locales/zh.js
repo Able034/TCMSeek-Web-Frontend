@@ -2,16 +2,29 @@ import { da } from "element-plus/es/locales.mjs";
 
 export default {
   theme: {
-    title: '主题颜色',
-    toggle: '切换主题，当前为{color}',
-    close: '关闭主题面板',
-    reset: '恢复默认主题',
+    title: '外观设置',
+    toggle: '外观设置，当前为{color}，{mode}',
+    close: '关闭外观设置',
+    reset: '恢复默认外观',
+    mode: '显示模式',
+    light: '浅色',
+    dark: '深色',
+    system: '跟随系统',
+    palette: '主题颜色',
+    classic: '经典配色',
+    gradients: '渐变配色',
     herbal: '本草绿',
     porcelain: '青花蓝',
     perilla: '紫苏紫',
     agarwood: '沉香棕',
     cinnabar: '朱砂红',
-    ink: '水墨灰'
+    ink: '水墨灰',
+    lagoon: '薄荷晴湾',
+    iris: '鸢尾晴空',
+    wisteria: '紫藤花雾',
+    peach: '蜜桃微醺',
+    sunrise: '橘日初升',
+    dusk: '落霞暮紫'
   },
   languageLabels: {
     bilingual: '中英',

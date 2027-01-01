@@ -675,7 +675,7 @@ const handleNodeDoubleClick = (nodeData) => {
   justify-content: center;
   gap: 15px;
   font-size: 2.5rem;
-  color: #2c3e50;
+  color: var(--el-text-color-primary);
   margin: 0 0 15px 0;
 }
 
@@ -686,12 +686,12 @@ const handleNodeDoubleClick = (nodeData) => {
 
 .page-description {
   font-size: 1.2rem;
-  color: #606266;
+  color: var(--el-text-color-regular);
   margin: 0;
 }
 
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   padding: 25px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
@@ -736,13 +736,13 @@ const handleNodeDoubleClick = (nodeData) => {
   align-items: center;
   gap: 20px;
   padding-top: 20px;
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid var(--el-border-color-lighter);
   flex-wrap: wrap;
 }
 
 .filter-label {
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
   white-space: nowrap;
 }
 
@@ -758,7 +758,7 @@ const handleNodeDoubleClick = (nodeData) => {
 
 .suggestion-id {
   font-size: 0.85em;
-  color: #909399;
+  color: var(--theme-muted);
   margin-left: 10px;
 }
 
@@ -779,7 +779,7 @@ const handleNodeDoubleClick = (nodeData) => {
 .graph-hint {
   text-align: center;
   padding: 80px 40px;
-  color: #909399;
+  color: var(--theme-muted);
 }
 
 .hint-icon {
@@ -817,12 +817,12 @@ const handleNodeDoubleClick = (nodeData) => {
 .stat-text h3 {
   margin: 0 0 5px 0;
   font-size: 2rem;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .stat-text p {
   margin: 0;
-  color: #909399;
+  color: var(--theme-muted);
   font-size: 0.95rem;
 }
 

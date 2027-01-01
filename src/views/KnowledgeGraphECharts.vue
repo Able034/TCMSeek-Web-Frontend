@@ -271,7 +271,7 @@ onMounted(async () => {
 }
 
 .graph-panel {
-  background: #fff;
+  background: var(--el-bg-color);
   border: 1px solid var(--theme-line);
   border-radius: 14px;
   padding: 18px;
@@ -296,7 +296,7 @@ onMounted(async () => {
 }
 
 .suggestion small, .graph-summary span, .filters small {
-  color: #566675;
+  color: var(--el-text-color-regular);
 }
 
 .filters {

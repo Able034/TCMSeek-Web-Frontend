@@ -324,7 +324,7 @@ onUnmounted(() => {
 .page-header h1 {
   font-size: 36px;
   font-weight: 700;
-  background: var(--theme-gradient);
+  background: var(--theme-logo);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 10px;
@@ -332,7 +332,7 @@ onUnmounted(() => {
 
 .page-header p {
   font-size: 16px;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 /* 卡片通用样式 */
@@ -340,7 +340,7 @@ onUnmounted(() => {
 .options-card,
 .examples-card,
 .results-card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   padding: 30px;
@@ -465,7 +465,7 @@ onUnmounted(() => {
 }
 
 .count {
-  color: #666;
+  color: var(--el-text-color-regular);
   margin-bottom: 20px;
 }
 

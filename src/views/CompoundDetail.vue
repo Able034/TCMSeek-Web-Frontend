@@ -407,6 +407,7 @@ import {
 } from '@/api'
 import { useI18n } from 'vue-i18n'
 import * as echarts from 'echarts'
+import { useChartTheme } from '@/composables/useChartTheme'
 
 const { t, te } = useI18n()
 const translate = (key, fallback) => {
@@ -508,6 +509,7 @@ const statistics = ref({})
 const transcriptomicsView = ref('volcano')
 const volcanoChartRef = ref(null)
 const heatmapChartRef = ref(null)
+const { renderChart } = useChartTheme()
 let volcanoChart = null
 let heatmapChart = null
 
@@ -806,7 +808,7 @@ const initAdmetChart = () => {
     ]
   }
   
-  admetChart.setOption(option)
+  renderChart(admetChart, option)
   
   // 响应式
   window.addEventListener('resize', () => {
@@ -1074,7 +1076,7 @@ const initVolcanoPlot = () => {
     }
   }
   
-  volcanoChart.setOption(option)
+  renderChart(volcanoChart, option)
   
   // 添加点击事件（传递 entrezId）
   volcanoChart.on('click', (params) => {
@@ -1201,7 +1203,7 @@ const initHeatmap = () => {
     }]
   }
   
-  heatmapChart.setOption(option)
+  renderChart(heatmapChart, option)
 }
 
 // 筛选基因列表
@@ -1283,7 +1285,7 @@ watch(admet, async (newValue) => {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
@@ -1314,7 +1316,7 @@ watch(admet, async (newValue) => {
 
 /* 卡片通用样式 */
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   margin-bottom: 24px;
@@ -1350,7 +1352,7 @@ watch(admet, async (newValue) => {
 
 .inchikey {
   font-size: 14px;
-  color: #666;
+  color: var(--el-text-color-regular);
   font-family: monospace;
 }
 
@@ -1392,9 +1394,9 @@ watch(admet, async (newValue) => {
   gap: 8px;
   padding: 16px;
   border-radius: 12px;
-  background: #fff7e6;
-  color: #d46b08;
-  border: 1px dashed #ffd591;
+  background: var(--el-color-warning-light-9);
+  color: var(--status-warning);
+  border: 1px dashed var(--el-color-warning-light-5);
 }
 
 .structure-caption {
@@ -1413,7 +1415,7 @@ watch(admet, async (newValue) => {
 
 .structure-caption-subtitle {
   font-size: 14px;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 .structure-link {
@@ -1432,7 +1434,7 @@ watch(admet, async (newValue) => {
 .admet-chart-section {
   margin-bottom: 30px;
   padding: 20px;
-  background: #f8f9fa;
+  background: var(--el-fill-color-light);
   border-radius: 8px;
 }
 
@@ -1515,8 +1517,8 @@ watch(admet, async (newValue) => {
   flex-direction: column;
   gap: 6px;
   padding: 16px 18px;
-  background: #fff;
-  border: 1px solid #e4e7ed;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-light);
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
 }
@@ -1528,7 +1530,7 @@ watch(admet, async (newValue) => {
 }
 
 .info-item-value {
-  color: #333;
+  color: var(--el-text-color-primary);
   font-size: 15px;
   font-weight: 600;
   word-break: break-word;
@@ -1537,11 +1539,11 @@ watch(admet, async (newValue) => {
 .admet-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--el-bg-color);
 }
 
 .admet-table thead th {
-  background: var(--theme-primary);
+  background: var(--theme-solid);
   color: #fff;
   padding: 12px 20px;
   font-weight: 600;
@@ -1550,7 +1552,7 @@ watch(admet, async (newValue) => {
 }
 
 .admet-table tr {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .admet-table tr:last-child {
@@ -1572,7 +1574,7 @@ watch(admet, async (newValue) => {
 
 .admet-table .value-cell {
   padding: 16px 20px;
-  color: #333;
+  color: var(--el-text-color-primary);
   line-height: 1.8;
   text-align: center;
   font-weight: 600;
@@ -1581,7 +1583,7 @@ watch(admet, async (newValue) => {
 
 .unit-cell {
   padding: 16px 20px;
-  color: #666;
+  color: var(--el-text-color-regular);
   line-height: 1.8;
   font-size: 13px;
   font-style: italic;
@@ -1636,7 +1638,7 @@ watch(admet, async (newValue) => {
 }
 
 :deep(.el-table td) {
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
@@ -1647,7 +1649,7 @@ watch(admet, async (newValue) => {
 :deep(.el-tabs__item) {
   font-size: 16px;
   font-weight: 500;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 :deep(.el-tabs__item.is-active) {
@@ -1725,7 +1727,7 @@ watch(admet, async (newValue) => {
   align-items: center;
   gap: 16px;
   padding: 20px;
-  background: linear-gradient(135deg, #f6f9fc 0%, #fff 100%);
+  background: linear-gradient(135deg, var(--el-fill-color-lighter) 0%, var(--el-bg-color) 100%);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: all 0.3s;
@@ -1748,7 +1750,7 @@ watch(admet, async (newValue) => {
 }
 
 .stat-icon.total {
-  background: var(--theme-hero);
+  background: var(--theme-gradient);
 }
 
 .stat-icon.up {
@@ -1766,14 +1768,14 @@ watch(admet, async (newValue) => {
 .stat-value {
   font-size: 28px;
   font-weight: bold;
-  color: #2c3e50;
+  color: var(--el-text-color-primary);
   line-height: 1;
   margin-bottom: 8px;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #909399;
+  color: var(--theme-muted);
 }
 
 .inner-tabs {
@@ -1781,10 +1783,10 @@ watch(admet, async (newValue) => {
 }
 
 .chart-container {
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
   padding: 20px;
-  background: white;
+  background: var(--el-bg-color);
 }
 
 .filter-bar {
@@ -1794,7 +1796,7 @@ watch(admet, async (newValue) => {
 }
 
 .gene-list-table {
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
   overflow: hidden;
 }

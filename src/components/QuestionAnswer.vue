@@ -1224,7 +1224,7 @@ const sendMessage = async () => {
 
 <style scoped>
 .qa-container {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 16px;
   padding: 28px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
@@ -1239,7 +1239,7 @@ const sendMessage = async () => {
   overflow: hidden;
   border: 1px solid var(--theme-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--el-bg-color);
   box-shadow: 0 12px 36px rgba(var(--theme-rgb), .06);
 }
 .research-workspace .qa-workspace {
@@ -1265,12 +1265,12 @@ const sendMessage = async () => {
   min-height: 36px;
   padding: 0 10px;
   border-radius: 9px;
-  background: var(--theme-dark);
+  background: var(--theme-solid);
   font-size: 12px;
   transition: background-color 150ms ease, box-shadow 180ms ease, opacity 150ms ease;
 }
 .research-workspace .history-new-btn:hover:not(:disabled) {
-  background: var(--theme-ink);
+  background: var(--palette-deep);
   box-shadow: 0 3px 10px rgba(var(--theme-rgb), .18);
 }
 .history-search {
@@ -1281,7 +1281,7 @@ const sendMessage = async () => {
   padding: 0 9px;
   border: 1px solid var(--theme-line);
   border-radius: 9px;
-  background: #fff;
+  background: var(--el-bg-color);
   color: var(--theme-muted);
 }
 .history-search:focus-within { border-color: var(--theme-light); box-shadow: 0 0 0 3px rgba(var(--theme-rgb), .08); }
@@ -1305,15 +1305,15 @@ const sendMessage = async () => {
 .research-agent-name { overflow: hidden; color: var(--theme-ink); font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .research-workspace .research-agent-select { width: 205px; flex: none; }
 .research-workspace .research-agent-select .el-select__wrapper { min-height: 36px; border-radius: 9px; box-shadow: 0 0 0 1px var(--theme-line) inset; }
-.research-live-status { display: inline-flex; align-items: center; gap: 6px; color: #176b4a; font-size: 11px; white-space: nowrap; }
+.research-live-status { display: inline-flex; align-items: center; gap: 6px; color: var(--status-success); font-size: 11px; white-space: nowrap; }
 .research-live-status i { width: 7px; height: 7px; border-radius: 50%; background: #2e9a68; }
 .research-workspace .error-banner { flex: none; margin: 0 0 10px; }
-.research-retry { flex: none; min-height: 34px; margin-inline-start: auto; padding: 0 10px; border: 1px solid #e8b9b5; border-radius: 8px; background: #fff; color: #a33028; font: inherit; font-size: 12px; cursor: pointer; }
-.research-retry:hover:not(:disabled) { background: #fff0ee; }
+.research-retry { flex: none; min-height: 34px; margin-inline-start: auto; padding: 0 10px; border: 1px solid var(--el-color-danger-light-5); border-radius: 8px; background: var(--el-bg-color); color: var(--status-danger); font: inherit; font-size: 12px; cursor: pointer; }
+.research-retry:hover:not(:disabled) { background: var(--el-color-danger-light-9); }
 .research-retry:disabled { opacity: .6; cursor: wait; }
 .research-workspace .chat-area { min-height: 0; flex: 1; margin: 0; display: flex; flex-direction: column; border: 0; border-radius: 0; }
-.research-workspace .chat-area { width: min(100%, 1120px); margin-inline: auto; border: 1px solid var(--theme-line); border-radius: 18px; overflow: hidden; background: #fff; resize: both; box-sizing: border-box; }
-.research-workspace .messages { min-height: 0; max-height: none; flex: 1; padding: 14px clamp(12px, 3vw, 44px); background: #fff; }
+.research-workspace .chat-area { width: min(100%, 1120px); margin-inline: auto; border: 1px solid var(--theme-line); border-radius: 18px; overflow: hidden; background: var(--el-bg-color); resize: both; box-sizing: border-box; }
+.research-workspace .messages { min-height: 0; max-height: none; flex: 1; padding: 14px clamp(12px, 3vw, 44px); background: var(--el-bg-color); }
 .research-workspace .welcome-message { max-width: 660px; margin: auto; padding: 26px 16px 32px; color: var(--theme-muted); }
 .research-workspace .welcome-message h3 { margin-bottom: 8px; color: var(--theme-ink); font-size: 21px; font-weight: 620; }
 .research-workspace .welcome-message > p { margin: 0; font-size: 15px; line-height: 1.6; }
@@ -1327,7 +1327,7 @@ const sendMessage = async () => {
 @keyframes research-message-enter { from { opacity: 0; transform: translateY(7px) scale(.99); } to { opacity: 1; transform: none; } }
 .research-workspace .message-text { line-height: 1.75; }
 .research-workspace .message.user .message-text { background: var(--theme-soft); color: var(--theme-ink); }
-.research-workspace .message.bot .message-text { background: #fff; }
+.research-workspace .message.bot .message-text { background: var(--el-bg-color); }
 .research-workspace .research-files { flex: none; padding: 9px 12px 0; }
 .research-workspace .input-area {
   position: relative;
@@ -1340,13 +1340,13 @@ const sendMessage = async () => {
   border: 0;
   border-top: 1px solid var(--theme-line);
   border-radius: 0;
-  background: #fff;
+  background: var(--el-bg-color);
   box-shadow: 0 4px 16px rgba(var(--theme-rgb), .055);
 }
 .research-workspace .research-composer { width: 100%; min-width: 0; min-height: 88px; max-width: 100%; max-height: 32vh; grid-column: 1 / -1; resize: both; overflow: auto; border: 0; padding: 4px 2px 0; font-family: inherit; font-size: 16px; line-height: 1.7; }
 .research-workspace .research-composer:focus { border: 0; box-shadow: none; }
 .research-controls { min-width: 0; }
-.research-workspace .research-upload { min-height: 34px; padding: 6px 9px; border-color: var(--theme-line); border-radius: 8px; background: #fff; font-size: 12px; transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease; }
+.research-workspace .research-upload { min-height: 34px; padding: 6px 9px; border-color: var(--theme-line); border-radius: 8px; background: var(--el-bg-color); font-size: 12px; transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease; }
 .research-workspace .research-upload:hover:not(:disabled) { border-color: var(--theme-border); background: var(--theme-bg); }
 .research-file-count { color: var(--theme-muted); font-size: 13px; }
 .research-composer-hint { color: var(--theme-muted); font-size: 13px; }
@@ -1357,8 +1357,8 @@ const sendMessage = async () => {
 .research-upload-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--theme-primary); transition: width 180ms ease; }
 .research-upload-progress small { position: absolute; top: 7px; right: 0; color: var(--theme-muted); font-size: 11px; }
 @keyframes drop-fade { from { opacity: .6; } to { opacity: 1; } }
-.research-workspace .send-btn { min-height: 36px; align-self: center; justify-content: center; padding: 0 14px; border-radius: 9px; background: var(--theme-dark); font-size: 13px; transition: background-color 150ms ease, box-shadow 160ms ease, opacity 150ms ease; }
-.research-workspace .send-btn:hover:not(:disabled) { transform: none; background: var(--theme-ink); box-shadow: 0 3px 10px rgba(var(--theme-rgb), .18); }
+.research-workspace .send-btn { min-height: 36px; align-self: center; justify-content: center; padding: 0 14px; border-radius: 9px; background: var(--theme-solid); font-size: 13px; transition: background-color 150ms ease, box-shadow 160ms ease, opacity 150ms ease; }
+.research-workspace .send-btn:hover:not(:disabled) { transform: none; background: var(--palette-deep); box-shadow: 0 3px 10px rgba(var(--theme-rgb), .18); }
 .research-input-count { display: none; }
 .research-workspace .qa-container *, .research-workspace * { min-width: 0; }
 @media (max-width: 900px) {
@@ -1464,7 +1464,7 @@ const sendMessage = async () => {
 .history-new-btn {
   border: none;
   border-radius: 8px;
-  background: var(--theme-primary);
+  background: var(--theme-solid);
   color: white;
   padding: 7px 10px;
   font-size: 12px;
@@ -1510,7 +1510,7 @@ const sendMessage = async () => {
   color: var(--theme-text);
   cursor: pointer;
   border: 1px solid transparent;
-  background: white;
+  background: var(--el-bg-color);
 }
 
 .history-item:hover,
@@ -1599,8 +1599,8 @@ const sendMessage = async () => {
 }
 
 .history-delete-btn:hover:not(:disabled) {
-  background: #fff0f0;
-  color: #b42318;
+  background: var(--el-color-danger-light-9);
+  color: var(--status-danger);
 }
 
 .history-icon-btn:disabled {
@@ -1641,7 +1641,7 @@ const sendMessage = async () => {
 .mode-btn {
   padding: 10px 20px;
   border: 2px solid var(--theme-primary);
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 8px;
   cursor: pointer;
   transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
@@ -1672,7 +1672,7 @@ const sendMessage = async () => {
 
 .mode-description p {
   margin: 0;
-  color: #333;
+  color: var(--el-text-color-primary);
   line-height: 1.6;
 }
 
@@ -1682,14 +1682,14 @@ const sendMessage = async () => {
   gap: 10px;
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid #f8b4b4;
-  background: #fff5f5;
-  color: #b42318;
+  border: 1px solid var(--el-color-danger-light-5);
+  background: var(--el-color-danger-light-9);
+  color: var(--status-danger);
   margin-bottom: 16px;
 }
 
 .chat-area {
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--el-border-color);
   border-radius: 12px;
   overflow: hidden;
   margin-bottom: 20px;
@@ -1704,13 +1704,13 @@ const sendMessage = async () => {
   max-height: 65vh;
   overflow-y: auto;
   padding: 20px;
-  background: #fafafa;
+  background: var(--el-fill-color-lighter);
 }
 
 .welcome-message {
   text-align: center;
   padding: 60px 20px;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 .welcome-message h3 {
@@ -1770,7 +1770,7 @@ const sendMessage = async () => {
 }
 
 .message.user .message-avatar {
-  background: var(--theme-hero);
+  background: var(--theme-gradient);
 }
 
 .message-content {
@@ -1788,7 +1788,7 @@ const sendMessage = async () => {
 }
 
 .message-text {
-  background: white;
+  background: var(--el-bg-color);
   padding: 12px 16px;
   border-radius: 12px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -1853,7 +1853,7 @@ const sendMessage = async () => {
 .message-text :deep(.markdown-table) {
   width: 100%;
   border-collapse: collapse;
-  background: white;
+  background: var(--el-bg-color);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -1885,8 +1885,8 @@ const sendMessage = async () => {
 
 .thinking-block {
   margin-bottom: 8px;
-  background: #f7f9fb;
-  border: 1px solid #e0e6ed;
+  background: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color-light);
   border-radius: 10px;
   padding: 8px 10px;
 }
@@ -1915,7 +1915,7 @@ const sendMessage = async () => {
 
 .thinking-text {
   font-size: 13px;
-  color: #4a5568;
+  color: var(--el-text-color-regular);
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -1928,17 +1928,17 @@ const sendMessage = async () => {
 
 .message.pending .message-text {
   background: var(--theme-bg);
-  color: #4a5568;
+  color: var(--el-text-color-regular);
 }
 
 .message.error .message-text {
-  background: #ffecec;
-  color: #b42318;
+  background: var(--el-color-danger-light-9);
+  color: var(--status-danger);
 }
 
 .message-time {
   font-size: 12px;
-  color: #999;
+  color: var(--theme-muted);
   margin-top: 5px;
 }
 
@@ -1946,8 +1946,8 @@ const sendMessage = async () => {
   display: flex;
   gap: 10px;
   padding: 15px;
-  background: white;
-  border-top: 2px solid #e0e0e0;
+  background: var(--el-bg-color);
+  border-top: 2px solid var(--el-border-color);
 }
 
 .result-actions {
@@ -2075,7 +2075,7 @@ const sendMessage = async () => {
 .qa-input {
   flex: 1;
   padding: 12px 16px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--el-border-color);
   border-radius: 8px;
   font-size: 14px;
   transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
@@ -2163,7 +2163,7 @@ const sendMessage = async () => {
 }
 
 .question-tag:hover {
-  background: var(--theme-primary);
+  background: var(--theme-solid);
   color: white;
   transform: translateY(-2px);
 }

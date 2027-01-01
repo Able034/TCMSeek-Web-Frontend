@@ -94,16 +94,18 @@ watch(
 <style scoped>
 .structure-preview {
   position: relative;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 6px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #fff;
+  background-color: var(--el-bg-color);
 }
 
 .structure-preview__svg :deep(svg) {
+  /* 分子图保留白底，避免深色化学键与页面背景混在一起。 */
+  background: white;
   width: 100%;
   height: 100%;
 }
@@ -111,7 +113,7 @@ watch(
 .structure-preview__placeholder,
 .structure-preview__error {
   font-size: 12px;
-  color: #999;
+  color: var(--theme-muted);
   text-align: center;
   padding: 4px;
 }

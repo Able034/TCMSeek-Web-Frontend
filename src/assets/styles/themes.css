@@ -1,8 +1,8 @@
 /* 色板同时用于页面根元素和选择器里的预览色块。 */
-:root,
+:root:not([data-theme]),
 [data-theme="herbal"] {
   --theme-rgb: 45, 134, 89;
-  --theme-dark: #1a5f4a;
+  --palette-deep: #1a5f4a;
   --theme-light: #45a873;
   --theme-bg: #f0f9f5;
   --theme-soft: #e8f5ef;
@@ -11,7 +11,7 @@
 
 [data-theme="porcelain"] {
   --theme-rgb: 53, 105, 168;
-  --theme-dark: #214875;
+  --palette-deep: #214875;
   --theme-light: #528bd0;
   --theme-bg: #f0f5fc;
   --theme-soft: #e5eef9;
@@ -20,7 +20,7 @@
 
 [data-theme="perilla"] {
   --theme-rgb: 128, 97, 168;
-  --theme-dark: #583d7c;
+  --palette-deep: #583d7c;
   --theme-light: #a083c4;
   --theme-bg: #f7f3fc;
   --theme-soft: #efe8f8;
@@ -29,7 +29,7 @@
 
 [data-theme="agarwood"] {
   --theme-rgb: 149, 99, 63;
-  --theme-dark: #634229;
+  --palette-deep: #634229;
   --theme-light: #b7845b;
   --theme-bg: #faf5ef;
   --theme-soft: #f4ebe1;
@@ -38,7 +38,7 @@
 
 [data-theme="cinnabar"] {
   --theme-rgb: 180, 75, 75;
-  --theme-dark: #843333;
+  --palette-deep: #843333;
   --theme-light: #d67368;
   --theme-bg: #fdf3f3;
   --theme-soft: #f9e7e6;
@@ -47,52 +47,190 @@
 
 [data-theme="ink"] {
   --theme-rgb: 82, 97, 107;
-  --theme-dark: #2c3942;
+  --palette-deep: #2c3942;
   --theme-light: #788d99;
   --theme-bg: #f3f5f7;
   --theme-soft: #e9edf0;
   --theme-surface: #fafbfc;
 }
 
-:root,
-[data-theme] {
-  --theme-primary: rgb(var(--theme-rgb));
-  --theme-gradient: linear-gradient(135deg, var(--theme-primary), var(--theme-dark));
+/* 大面积背景使用柔和渐变，按钮使用同色系的深色端点，确保白字清晰。 */
+[data-theme="lagoon"] {
+  --theme-rgb: 0, 115, 102;
+  --palette-deep: #2455a1;
+  --theme-light: #34cbb6;
+  --theme-hero: linear-gradient(120deg, #84fab0, #8fd3f4);
+  --hero-text: #123e48;
+}
+
+[data-theme="iris"] {
+  --theme-rgb: 107, 67, 175;
+  --palette-deep: #225fb8;
+  --theme-light: #928aff;
+  --theme-hero: linear-gradient(120deg, #e0c3fc, #8ec5fc);
+  --hero-text: #292b63;
+}
+
+[data-theme="wisteria"] {
+  --theme-rgb: 94, 66, 155;
+  --palette-deep: #aa397b;
+  --theme-light: #c28aef;
+  --theme-hero: linear-gradient(120deg, #ac99da, #fbc2eb);
+  --hero-text: #371e4d;
+}
+
+[data-theme="peach"] {
+  --theme-rgb: 183, 53, 85;
+  --palette-deep: #aa4823;
+  --theme-light: #ff8899;
+  --theme-hero: linear-gradient(120deg, #ff9a9e, #fad0c4);
+  --hero-text: #5c2135;
+}
+
+[data-theme="sunrise"] {
+  --theme-rgb: 153, 86, 8;
+  --palette-deep: #b53530;
+  --theme-light: #ffa34c;
+  --theme-hero: linear-gradient(120deg, #f6d365, #fda085);
+  --hero-text: #542b0c;
+}
+
+[data-theme="dusk"] {
+  --theme-rgb: 174, 67, 35;
+  --palette-deep: #7937b5;
+  --theme-light: #f08d77;
+  --theme-hero: linear-gradient(120deg, #fccb90, #d57eeb);
+  --hero-text: #401941;
+}
+
+/* 默认值的优先级低于各色板。色块在自己的作用域计算渐变，不继承当前配色。 */
+:where(:root, [data-theme]) {
+  --theme-solid: rgb(var(--theme-rgb));
+  --theme-gradient: linear-gradient(135deg, var(--theme-solid), var(--palette-deep));
+  --theme-hero: linear-gradient(135deg, var(--palette-deep), var(--theme-solid), var(--theme-light));
+  --hero-text: white;
+  --theme-bg: color-mix(in srgb, var(--theme-solid) 5%, white);
+  --theme-soft: color-mix(in srgb, var(--theme-solid) 10%, white);
+  --theme-surface: color-mix(in srgb, var(--theme-solid) 2%, white);
+}
+
+html[data-theme] {
+  color-scheme: light;
 }
 
 :root {
-  --theme-gradient-reverse: linear-gradient(135deg, var(--theme-dark), var(--theme-primary));
-  --theme-hero: linear-gradient(135deg, var(--theme-dark), var(--theme-primary), var(--theme-light));
+  --el-bg-color-page: #f5f7fa;
+  --theme-primary: var(--theme-solid);
+  --theme-dark: var(--palette-deep);
+  --theme-gradient-reverse: linear-gradient(135deg, var(--palette-deep), var(--theme-solid));
+  --theme-logo: var(--theme-gradient);
   --theme-wash: linear-gradient(135deg, var(--theme-bg), var(--theme-soft));
   --theme-line: color-mix(in srgb, var(--theme-primary) 12%, #f7f8f9);
-  --theme-border: color-mix(in srgb, var(--theme-primary) 30%, white);
+  --theme-border: color-mix(in srgb, var(--theme-primary) 30%, var(--el-bg-color));
   --theme-ink: color-mix(in srgb, var(--theme-dark) 55%, #19212a);
   --theme-text: color-mix(in srgb, var(--theme-dark) 30%, #42464c);
-  --theme-muted: color-mix(in srgb, var(--theme-dark) 18%, #72777b);
+  --theme-muted: color-mix(in srgb, var(--theme-dark) 18%, #67717b);
   --theme-shadow: rgba(var(--theme-rgb), 0.3);
+  --theme-glass: rgba(255, 255, 255, .95);
+  --status-danger: #b42318;
+  --status-warning: #975209;
+  --status-success: #247251;
   accent-color: var(--theme-primary);
+}
 
-  /* 只覆盖主色，保留成功、警告、危险等语义色。挂到根元素以覆盖弹层。 */
+/* 深色下提亮前景和文字，但不把白字按钮、标签的底色也一起提亮。 */
+html.dark {
+  color-scheme: dark;
+  --el-bg-color-page: #11151b;
+  --el-bg-color: #1b2029;
+  --el-bg-color-overlay: #222935;
+  --el-fill-color: #303a49;
+  --el-fill-color-light: #272f3b;
+  --el-fill-color-lighter: #212835;
+  --el-fill-color-extra-light: #1c222c;
+  --el-border-color: #465161;
+  --el-border-color-light: #384353;
+  --el-border-color-lighter: #303947;
+  --theme-primary: color-mix(in srgb, var(--theme-light) 62%, white);
+  --theme-dark: color-mix(in srgb, var(--theme-light) 46%, white);
+  --theme-logo: linear-gradient(135deg, var(--theme-primary), color-mix(in srgb, var(--palette-deep) 42%, white));
+  --theme-hero: linear-gradient(120deg, color-mix(in srgb, var(--theme-solid) 56%, #101623), color-mix(in srgb, var(--palette-deep) 72%, #101623));
+  --hero-text: white;
+  --theme-bg: color-mix(in srgb, var(--theme-solid) 9%, var(--el-bg-color));
+  --theme-soft: color-mix(in srgb, var(--theme-primary) 14%, var(--el-bg-color));
+  --theme-surface: color-mix(in srgb, var(--theme-solid) 5%, var(--el-bg-color-page));
+  --theme-line: color-mix(in srgb, var(--theme-primary) 14%, var(--el-bg-color));
+  --theme-ink: var(--el-text-color-primary);
+  --theme-text: var(--el-text-color-regular);
+  --theme-muted: #a8b4c4;
+  --theme-shadow: rgba(0, 0, 0, .28);
+  --theme-glass: rgba(27, 32, 41, .96);
+  --status-danger: #ff938e;
+  --status-warning: #ffbe69;
+  --status-success: #72dca7;
+}
+
+/* 同步 Element Plus 主色，包括挂载在 body 下的弹层。 */
+:root, html.dark {
   --el-color-primary-rgb: var(--theme-rgb);
   --el-color-primary: var(--theme-primary);
   --el-color-primary-dark-2: var(--theme-dark);
-  --el-color-primary-light-3: color-mix(in srgb, var(--theme-primary) 70%, white);
-  --el-color-primary-light-5: color-mix(in srgb, var(--theme-primary) 50%, white);
+  --el-color-primary-light-3: color-mix(in srgb, var(--theme-primary) 70%, var(--el-bg-color));
+  --el-color-primary-light-5: color-mix(in srgb, var(--theme-primary) 50%, var(--el-bg-color));
   --el-color-primary-light-7: var(--theme-border);
-  --el-color-primary-light-8: color-mix(in srgb, var(--theme-primary) 20%, white);
+  --el-color-primary-light-8: color-mix(in srgb, var(--theme-primary) 20%, var(--el-bg-color));
   --el-color-primary-light-9: var(--theme-soft);
 }
 
+.el-button--primary:not(.is-plain, .is-text, .is-link) {
+  --el-button-bg-color: var(--theme-solid);
+  --el-button-border-color: var(--theme-solid);
+  --el-button-hover-bg-color: var(--palette-deep);
+  --el-button-hover-border-color: var(--palette-deep);
+  --el-button-active-bg-color: var(--palette-deep);
+  --el-button-active-border-color: var(--palette-deep);
+}
+
+html.dark .el-button--primary.is-plain {
+  --el-button-hover-bg-color: var(--theme-solid);
+  --el-button-active-bg-color: var(--palette-deep);
+}
+
+html.dark .el-radio-button {
+  --el-radio-button-checked-bg-color: var(--theme-solid);
+  --el-radio-button-checked-border-color: var(--theme-solid);
+}
+
+html.dark .el-checkbox {
+  --el-checkbox-checked-bg-color: var(--theme-solid);
+}
+
+html.dark .el-pagination.is-background .el-pager li.is-active,
+html.dark .el-radio__input.is-checked .el-radio__inner {
+  background-color: var(--theme-solid);
+}
+
 @supports not (color: color-mix(in srgb, black, white)) {
-  :root {
-    --theme-line: rgba(var(--theme-rgb), .15);
-    --theme-border: rgba(var(--theme-rgb), .35);
-    --theme-ink: var(--theme-dark);
-    --theme-text: #394149;
-    --theme-muted: #67717b;
+  :where(:root), html.dark {
+    --theme-bg: var(--el-fill-color-lighter);
+    --theme-soft: var(--el-fill-color-light);
+    --theme-surface: var(--el-bg-color-page);
+  }
+  :root, html.dark {
+    --theme-line: var(--el-border-color-light);
+    --theme-border: var(--el-border-color);
+    --theme-ink: var(--el-text-color-primary);
+    --theme-text: var(--el-text-color-regular);
+    --theme-muted: var(--el-text-color-secondary);
     --el-color-primary-light-3: var(--theme-light);
     --el-color-primary-light-5: rgba(var(--theme-rgb), .5);
     --el-color-primary-light-8: var(--theme-soft);
+  }
+  html.dark {
+    --theme-primary: var(--theme-light);
+    --theme-dark: var(--theme-light);
+    --theme-hero: var(--theme-gradient);
+    --theme-logo: linear-gradient(135deg, var(--theme-light), white);
   }
 }
 

@@ -215,7 +215,7 @@ const createGraph = () => {
     .attr('x', d => nodeSizes[d.type] + 5)
     .attr('y', 4)
     .attr('font-size', '12px')
-    .attr('fill', '#333')
+    .attr('fill', 'var(--el-text-color-primary)')
     .style('pointer-events', 'none')
 
   // 添加交互效果
@@ -430,7 +430,7 @@ onMounted(() => {
 .knowledge-graph-container {
   position: relative;
   width: 100%;
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
@@ -460,7 +460,7 @@ onMounted(() => {
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #666;
+  color: var(--el-text-color-regular);
   background: var(--theme-bg);
   padding: 6px 12px;
   border-radius: 6px;
@@ -486,7 +486,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 .legend-dot {
@@ -531,7 +531,7 @@ onMounted(() => {
   min-height: 600px;
   border: 1px solid var(--theme-soft);
   border-radius: 8px;
-  background: #fafafa;
+  background: var(--el-fill-color-lighter);
   position: relative;
   overflow: hidden;
   cursor: grab;
@@ -546,14 +546,14 @@ onMounted(() => {
   top: 16px;
   right: 16px;
   z-index: 10;
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   padding: 4px;
 }
 
 .zoom-controls :deep(.el-button) {
-  background: white;
+  background: var(--el-bg-color);
   border-color: var(--theme-soft);
   color: var(--theme-primary);
 }

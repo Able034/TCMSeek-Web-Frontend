@@ -551,7 +551,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
@@ -582,7 +582,7 @@ onMounted(() => {
 
 /* 卡片通用样式 */
 .card {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   margin-bottom: 24px;
@@ -619,7 +619,7 @@ onMounted(() => {
 
 .pinyin {
   font-size: 18px;
-  color: #666;
+  color: var(--el-text-color-regular);
   font-style: italic;
 }
 
@@ -650,11 +650,11 @@ onMounted(() => {
 .info-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--el-bg-color);
 }
 
 .info-table tr {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .info-table tr:last-child {
@@ -672,7 +672,7 @@ onMounted(() => {
 
 .value-cell {
   padding: 16px 20px;
-  color: #333;
+  color: var(--el-text-color-primary);
   line-height: 1.8;
 }
 
@@ -724,7 +724,7 @@ onMounted(() => {
 }
 
 :deep(.el-table td) {
-  color: #333;
+  color: var(--el-text-color-primary);
 }
 
 :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
@@ -735,7 +735,7 @@ onMounted(() => {
 :deep(.el-tabs__item) {
   font-size: 16px;
   font-weight: 500;
-  color: #666;
+  color: var(--el-text-color-regular);
 }
 
 :deep(.el-tabs__item.is-active) {

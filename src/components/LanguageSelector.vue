@@ -116,7 +116,7 @@ defineExpose({
 }
 
 .modal-container {
-  background: white;
+  background: var(--el-bg-color);
   border-radius: 16px;
   padding: 40px;
   max-width: 900px;
@@ -162,12 +162,12 @@ defineExpose({
 }
 
 .language-card {
-  border: 3px solid #e0e0e0;
+  border: 3px solid var(--el-border-color);
   border-radius: 12px;
   padding: 25px 20px;
   cursor: pointer;
   transition: opacity 160ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
-  background: white;
+  background: var(--el-bg-color);
   min-height: 140px;
   display: flex;
   flex-direction: column;
@@ -195,7 +195,7 @@ defineExpose({
   right: 15px;
   width: 28px;
   height: 28px;
-  background: var(--theme-primary);
+  background: var(--theme-solid);
   color: white;
   border-radius: 50%;
   display: flex;
@@ -214,7 +214,7 @@ defineExpose({
 
 .language-card .description {
   font-size: 13px;
-  color: #666;
+  color: var(--el-text-color-regular);
   line-height: 1.6;
   margin: 0;
 }
@@ -222,14 +222,14 @@ defineExpose({
 .hint {
   text-align: center;
   font-size: 14px;
-  color: #888;
+  color: var(--theme-muted);
   margin: 8px 0 0 0;
 }
 
 .hint-en {
   text-align: center;
   font-size: 13px;
-  color: #999;
+  color: var(--theme-muted);
   margin: 4px 0 25px 0;
 }
 
@@ -238,7 +238,7 @@ defineExpose({
   width: 200px;
   margin: 0 auto;
   padding: 14px 32px;
-  background: var(--theme-primary);
+  background: var(--theme-solid);
   color: white;
   border: none;
   border-radius: 8px;
@@ -250,13 +250,13 @@ defineExpose({
 }
 
 .confirm-btn:hover:not(:disabled) {
-  background: var(--theme-dark);
+  background: var(--palette-deep);
   transform: translateY(-2px);
   box-shadow: 0 6px 16px var(--theme-shadow);
 }
 
 .confirm-btn:disabled {
-  background: #ccc;
+  background: var(--el-border-color);
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -310,7 +310,7 @@ defineExpose({
 }
 
 .modal-container::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--el-fill-color-light);
   border-radius: 10px;
 }
 

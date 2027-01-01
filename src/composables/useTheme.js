@@ -1,39 +1,72 @@
 import { readonly, ref } from 'vue'
 
-const storageKey = 'tcmseek-theme'
-const themes = ['herbal', 'porcelain', 'perilla', 'agarwood', 'cinnabar', 'ink']
+const themeKey = 'tcmseek-theme'
+const modeKey = 'tcmseek-display-mode'
+const palettes = {
+  classic: ['herbal', 'porcelain', 'perilla', 'agarwood', 'cinnabar', 'ink'],
+  gradients: ['lagoon', 'iris', 'wisteria', 'peach', 'sunrise', 'dusk']
+}
+const themes = Object.values(palettes).flat()
+const displayModes = ['light', 'dark', 'system']
 const defaultTheme = 'herbal'
+const defaultMode = 'system'
 const currentTheme = ref(defaultTheme)
+const displayMode = ref(defaultMode)
+const isDark = ref(false)
+let darkQuery
 
-function applyTheme(id) {
-  currentTheme.value = themes.includes(id) ? id : defaultTheme
-  document.documentElement.dataset.theme = currentTheme.value
-}
-
-// 在 Vue 挂载之前恢复，首次渲染不播放切换动画。
-export function initTheme() {
-  let saved
+function loadPreference(key, options, fallback) {
   try {
-    saved = localStorage.getItem(storageKey)
+    const saved = localStorage.getItem(key)
+    if (options.includes(saved)) return saved
   } catch {
-    // 浏览器禁用存储时仍允许在当前页面换肤。
+    // 浏览器禁用存储时使用默认值，仍允许在当前页面切换。
   }
-  applyTheme(saved)
+  return fallback
 }
 
-function setTheme(id) {
-  if (!themes.includes(id) || id === currentTheme.value) return
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // 存储不可用时保留本次选择。
+  }
+}
 
+function applyMode() {
+  isDark.value = displayMode.value === 'dark' || (displayMode.value === 'system' && !!darkQuery?.matches)
+  document.documentElement.classList.toggle('dark', isDark.value)
+}
+
+// 在 Vue 挂载之前恢复偏好。系统变化只影响实际显示，不覆盖用户选择。
+export function initTheme() {
+  currentTheme.value = loadPreference(themeKey, themes, defaultTheme)
+  displayMode.value = loadPreference(modeKey, displayModes, defaultMode)
+  document.documentElement.dataset.theme = currentTheme.value
+  darkQuery ??= window.matchMedia?.('(prefers-color-scheme: dark)')
+  darkQuery?.addEventListener?.('change', applyMode)
+  applyMode()
+}
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => darkQuery?.removeEventListener?.('change', applyMode))
+}
+
+function changeAppearance({ theme, mode }) {
   const update = () => {
-    applyTheme(id)
-    try {
-      localStorage.setItem(storageKey, id)
-    } catch {
-      // 存储不可用时保留本次选择。
+    if (themes.includes(theme) && theme !== currentTheme.value) {
+      currentTheme.value = theme
+      document.documentElement.dataset.theme = theme
+      savePreference(themeKey, theme)
+    }
+    if (displayModes.includes(mode) && mode !== displayMode.value) {
+      displayMode.value = mode
+      applyMode()
+      savePreference(modeKey, mode)
     }
   }
 
-  if (document.startViewTransition && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  if (document.startViewTransition && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
     document.startViewTransition(update)
   } else {
     update()
@@ -41,5 +74,14 @@ function setTheme(id) {
 }
 
 export function useTheme() {
-  return { themes, defaultTheme, currentTheme: readonly(currentTheme), setTheme }
+  return {
+    palettes,
+    displayModes,
+    currentTheme: readonly(currentTheme),
+    displayMode: readonly(displayMode),
+    isDark: readonly(isDark),
+    setTheme: theme => changeAppearance({ theme }),
+    setDisplayMode: mode => changeAppearance({ mode }),
+    resetAppearance: () => changeAppearance({ theme: defaultTheme, mode: defaultMode })
+  }
 }
