@@ -7,11 +7,14 @@
     <meta name="color-scheme" content="light dark">
     <script>
       try {
-        const mode = localStorage.getItem('tcmseek-visual-style') === 'linear'
-          ? localStorage.getItem('tcmseek-linear-mode') || 'dark'
-          : localStorage.getItem('tcmseek-display-mode')
-        if (mode === 'light' || mode === 'dark') {
-          document.querySelector('meta[name="color-scheme"]').content = mode
+        const consent = JSON.parse(localStorage.getItem('tcmseek-consent-v1'))
+        if (consent?.preferences !== false) {
+          const mode = localStorage.getItem('tcmseek-visual-style') === 'linear'
+            ? localStorage.getItem('tcmseek-linear-mode') || 'dark'
+            : localStorage.getItem('tcmseek-display-mode')
+          if (mode === 'light' || mode === 'dark') {
+            document.querySelector('meta[name="color-scheme"]').content = mode
+          }
         }
       } catch {
         // 存储不可用时由浏览器跟随系统。

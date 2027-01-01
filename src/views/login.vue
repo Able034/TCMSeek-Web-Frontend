@@ -49,9 +49,12 @@
         </el-form-item>
 
         <el-form-item>
-          <el-checkbox v-model="loginForm.remember">
+          <el-checkbox v-if="consent?.account" v-model="loginForm.remember">
             {{ $t('login.remember') }}
           </el-checkbox>
+          <el-link v-else type="primary" @click="settingsOpen = true">
+            {{ $t('consent.settings') }}
+          </el-link>
           <el-link type="primary" class="forgot-link" @click="handleForgotPassword">
             {{ $t('login.forgotPassword') }}
           </el-link>
@@ -86,7 +89,7 @@
       </div>
 
       <div class="language-switch">
-        <el-dropdown @command="handleLanguageChange" trigger="click">
+        <el-dropdown @command="setLanguage" trigger="click">
           <el-button text circle>
             <el-icon><Position /></el-icon>
           </el-button>
@@ -103,15 +106,17 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, watch } from 'vue'
+import { consent, settingsOpen, loadAccount, saveAccount } from '@/composables/useConsent'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { setLanguage } from '@/i18n'
 import { ElMessage } from 'element-plus'
 import { User, Lock, Right, UserFilled, HomeFilled, FirstAidKit, Position } from '@element-plus/icons-vue'
 import { login } from '@/api'
 
 const router = useRouter()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const DEFAULT_ACCOUNT = 'guest'
 const DEFAULT_PASSWORD = '123456'
@@ -126,7 +131,7 @@ const loading = ref(false)
 const loginForm = reactive({
   account: DEFAULT_ACCOUNT,
   password: DEFAULT_PASSWORD,
-  remember: !!DEFAULT_ACCOUNT
+  remember: false
 })
 
 // 表单验证规则
@@ -170,12 +175,7 @@ const handleLogin = async () => {
       // 启动自动登出监控
       startTimers()
 
-      // 如果选择记住密码
-      if (loginForm.remember) {
-        localStorage.setItem('rememberedAccount', loginForm.account)
-      } else {
-        localStorage.removeItem('rememberedAccount')
-      }
+      saveAccount(loginForm.remember ? loginForm.account : null)
 
       ElMessage.success(t('login.loginSuccess'))
       
@@ -216,18 +216,12 @@ const goToHome = () => {
   router.push('/')
 }
 
-// 语言切换
-const handleLanguageChange = (lang) => {
-  locale.value = lang
-  localStorage.setItem('tcmseek-language', lang)
-}
-
-// 组件挂载时检查是否有记住的账号
-const rememberedAccount = localStorage.getItem('rememberedAccount')
-if (rememberedAccount) {
-  loginForm.account = rememberedAccount
-  loginForm.remember = true
-}
+// 变更授权时不覆盖用户正在输入的账号。
+watch(() => consent.value?.account, () => {
+  const account = loadAccount()
+  if (account && loginForm.account === DEFAULT_ACCOUNT) loginForm.account = account
+  loginForm.remember = !!account && loginForm.account === account
+}, { immediate: true })
 </script>
 
 <style scoped>

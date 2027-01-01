@@ -1,6 +1,6 @@
 <template>
   <div id="app">
-    <LanguageSelector />
+    <CookieConsent />
     <Navigation />
     <main class="main-content">
       <router-view v-slot="{ Component }">
@@ -12,7 +12,12 @@
     <footer class="footer">
       <div class="footer-content">
         <p>{{ $t('footer.copyright') }}</p>
-        <p>{{ $t('footer.description') }}</p>
+        <p class="footer-description">
+          {{ $t('footer.description') }}
+          <button type="button" class="privacy-link" @click="settingsOpen = true">
+            {{ $t('consent.settings') }}
+          </button>
+        </p>
         <p v-if="route.name === 'Home'" class="beian-row">
           <a
             class="beian-link"
@@ -33,7 +38,8 @@
 import { onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import Navigation from './components/Navigation.vue'
-import LanguageSelector from './components/LanguageSelector.vue'
+import CookieConsent from './components/CookieConsent.vue'
+import { settingsOpen } from './composables/useConsent'
 import { startTimers, stopTimers, getUser } from './utils/auth'
 
 const route = useRoute()
@@ -83,7 +89,19 @@ onBeforeUnmount(() => {
   font-size: 16px;
 }
 
-.footer-content p:last-child {
+.privacy-link {
+  margin-inline-start: 10px;
+  padding: 2px 0;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.footer-description, .beian-row {
   font-size: 14px;
   opacity: 0.9;
 }

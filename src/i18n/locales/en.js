@@ -2,6 +2,20 @@ import { selectV2InjectionKey } from "element-plus";
 import { pa } from "element-plus/es/locales.mjs";
 
 export default {
+  consent: {
+    settings: 'Cookie settings',
+    title: 'Cookies & local storage',
+    description: 'We use local storage to keep you signed in and remember your language, appearance and account preferences.',
+    necessary: 'Essential',
+    preferences: 'Language & appearance',
+    account: 'Remember account',
+    manage: 'Manage settings',
+    explanation: 'Essential storage keeps you signed in and saves these settings. We only save your account name if you check “Remember account” at sign-in. Turning off an option clears its data.',
+    all: 'Allow all',
+    save: 'Save settings',
+    essential: 'Essential only',
+    close: 'Close settings'
+  },
   theme: {
     title: 'Appearance',
     toggle: 'Appearance, {color}, {mode}, {style}',
@@ -127,7 +141,7 @@ export default {
     subtitle: 'Traditional Chinese Medicine Knowledge Graph Platform',
     accountPlaceholder: 'Please enter your account',
     passwordPlaceholder: 'Please enter your password',
-    remember: 'Remember me',
+    remember: 'Remember account',
     forgotPassword: 'Forgot password?',
     login: 'Login',
     loggingIn: 'Logging in...',

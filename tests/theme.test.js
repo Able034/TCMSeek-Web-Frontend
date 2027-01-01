@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
+import { saveConsent } from '../src/composables/useConsent.js'
 import { initTheme, useTheme } from '../src/composables/useTheme.js'
 
 const system = new EventTarget()
@@ -22,6 +23,7 @@ beforeEach(() => {
     configurable: true,
     value: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) }
   })
+  saveConsent({ preferences: true, account: true })
 })
 
 function checkAppearance(theme, mode, dark, style = 'default') {

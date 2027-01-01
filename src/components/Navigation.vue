@@ -96,7 +96,7 @@
         </li>
         <!-- 语言切换按钮 -->
         <li class="nav-item">
-          <el-dropdown ref="languageMenu" @visible-change="trackMenu('language', $event)" @command="handleLanguageChange" trigger="click" popper-class="site-dropdown">
+          <el-dropdown ref="languageMenu" @visible-change="trackMenu('language', $event)" @command="setLanguage" trigger="click" popper-class="site-dropdown">
             <span class="nav-link language-selector">
               <el-icon><Position /></el-icon>
               <span class="language-text">{{ currentLanguageLabel }}</span>
@@ -120,6 +120,8 @@
 import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { setLanguage } from '@/i18n'
+import { getUser } from '@/utils/auth'
 import ThemeSelector from './ThemeSelector.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Position, Avatar, User, SwitchButton, UserFilled, DataAnalysis, Connection, Aim, List, Close, Operation } from '@element-plus/icons-vue'
@@ -134,7 +136,6 @@ const closeMobileMenu = (event) => {
   mobileMenuOpen.value = false
   mobileMenuToggle.value.focus()
 }
-const currentLanguage = ref(localStorage.getItem('tcmseek-language') || 'bilingual')
 // 用户登录状态
 const isLoggedIn = ref(false)
 const currentUser = ref({})
@@ -147,29 +148,12 @@ const navItems = computed(() => [
   { name: t('nav.medicine'), path: '/medicine' },
   { name: t('nav.help'), path: '/help' }
 ])
-const currentLanguageLabel = computed(() => {
-  const labels = {
-    'bilingual': t('languageLabels.bilingual'),
-    'en-cn': t('languageLabels.en-cn'),
-    'zh': t('languageLabels.zh'),
-    'en': t('languageLabels.en')
-  }
-  return labels[currentLanguage.value] || t('languageLabels.bilingual')
-})
+const currentLanguageLabel = computed(() => t('languageLabels.' + locale.value))
 // 检查登录状态
 const checkLoginStatus = () => {
-  const loginUser = localStorage.getItem('loginUser')
-  if (loginUser) {
-    try {
-      currentUser.value = JSON.parse(loginUser)
-      isLoggedIn.value = true
-    } catch (error) {
-      console.error('Failed to parse user information:', error)
-      isLoggedIn.value = false
-    }
-  } else {
-    isLoggedIn.value = false
-  }
+  const user = getUser()
+  currentUser.value = user || {}
+  isLoggedIn.value = !!user
 }
 //gotoMedicalCaseDB
 const gotoMedicalCaseDB = async () => {
@@ -220,16 +204,6 @@ const handleUserCommand = async (command) => {
     // router.push('/profile')
   }else if (command === 'gotoMedicalCaseDB') {
     router.push('/medical-case-show')
-  }
-}
-const handleLanguageChange = (command) => {
-  currentLanguage.value = command
-  localStorage.setItem('tcmseek-language', command)
-  // 切换 i18n locale
-  if (command === 'en' || command === 'en-cn') {
-    locale.value = 'en'
-  } else {
-    locale.value = 'zh'
   }
 }
 const isActive = (path) => {

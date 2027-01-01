@@ -1,6 +1,20 @@
 import { da } from "element-plus/es/locales.mjs";
 
 export default {
+  consent: {
+    settings: 'Cookie 设置',
+    title: 'Cookie 与本地存储',
+    description: '我们使用本地存储保持登录状态，并记住你的语言、外观和账号偏好。',
+    necessary: '必要存储',
+    preferences: '语言与外观',
+    account: '记住账号',
+    manage: '管理设置',
+    explanation: '必要存储用于保持登录和保存设置。账号仅在登录时勾选后保存，不含密码。关闭选项将清除对应记录。',
+    all: '全部允许',
+    save: '保存设置',
+    essential: '仅必要',
+    close: '关闭设置'
+  },
   theme: {
     title: '外观设置',
     toggle: '外观设置，当前为{color}，{mode}，{style}风格',
@@ -126,7 +140,7 @@ export default {
     subtitle: '中医药大模型知识图谱平台',
     accountPlaceholder: '请输入账号',
     passwordPlaceholder: '请输入密码',
-    remember: '记住密码',
+    remember: '记住账号',
     forgotPassword: '忘记密码?',
     login: '登录',
     loggingIn: '登录中...',

@@ -148,7 +148,7 @@
       </div>
 
       <div class="language-switch">
-        <el-dropdown @command="handleLanguageChange" trigger="click">
+        <el-dropdown @command="setLanguage" trigger="click">
           <el-button text circle>
             <el-icon><Position /></el-icon>
           </el-button>
@@ -168,12 +168,13 @@
 import { ref, reactive, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { setLanguage } from '@/i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { User, Lock, Right, UserFilled, HomeFilled, FirstAidKit, Position, Avatar, Message, Key } from '@element-plus/icons-vue'
 import { register, sendCode } from '@/api'
 
 const router = useRouter()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 // 表单引用
 const registerFormRef = ref(null)
@@ -369,12 +370,6 @@ const goToLogin = () => {
 // 返回首页
 const goToHome = () => {
   router.push('/')
-}
-
-// 语言切换
-const handleLanguageChange = (lang) => {
-  locale.value = lang
-  localStorage.setItem('tcmseek-language', lang)
 }
 
 // 组件卸载时清除倒计时

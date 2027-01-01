@@ -1,4 +1,5 @@
 import { computed, readonly, ref } from 'vue'
+import { loadPreference, savePreference } from './useConsent.js'
 
 const themeKey = 'tcmseek-theme'
 const modeKey = 'tcmseek-display-mode'
@@ -23,22 +24,17 @@ const displayMode = computed(() => visualStyle.value === 'linear' ? linearMode.v
 const isDark = ref(false)
 let darkQuery
 
-function loadPreference(key, options, fallback) {
-  try {
-    const saved = localStorage.getItem(key)
-    if (options.includes(saved)) return saved
-  } catch {
-    // 浏览器禁用存储时使用默认值，仍允许在当前页面切换。
-  }
-  return fallback
+function readOption(key, options, fallback) {
+  const saved = loadPreference(key)
+  return options.includes(saved) ? saved : fallback
 }
 
-function savePreference(key, value) {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // 存储不可用时保留本次选择。
-  }
+// 用户可能在授权之前已经调整过外观。
+export function saveAppearance() {
+  savePreference(themeKey, currentTheme.value)
+  savePreference(modeKey, baseMode.value)
+  savePreference(linearModeKey, linearMode.value)
+  savePreference(styleKey, visualStyle.value)
 }
 
 function applyMode() {
@@ -48,10 +44,10 @@ function applyMode() {
 
 // 在 Vue 挂载之前恢复偏好。系统变化只影响实际显示，不覆盖用户选择。
 export function initTheme() {
-  currentTheme.value = loadPreference(themeKey, themes, defaultTheme)
-  baseMode.value = loadPreference(modeKey, displayModes, defaultMode)
-  linearMode.value = loadPreference(linearModeKey, displayModes, 'dark')
-  visualStyle.value = loadPreference(styleKey, visualStyles, defaultStyle)
+  currentTheme.value = readOption(themeKey, themes, defaultTheme)
+  baseMode.value = readOption(modeKey, displayModes, defaultMode)
+  linearMode.value = readOption(linearModeKey, displayModes, 'dark')
+  visualStyle.value = readOption(styleKey, visualStyles, defaultStyle)
   document.documentElement.dataset.theme = currentTheme.value
   document.documentElement.dataset.visualStyle = visualStyle.value
   darkQuery ??= window.matchMedia?.('(prefers-color-scheme: dark)')

@@ -1,4 +1,4 @@
-import { ref, computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 /**
@@ -8,17 +8,8 @@ import { useI18n } from 'vue-i18n'
 export function useLanguageMode() {
   const { locale } = useI18n()
   
-  // 获取当前语言模式
-  const languageMode = ref(localStorage.getItem('tcmseek-language') || 'bilingual')
-  
-  // 监听 localStorage 变化
-  const updateLanguageMode = () => {
-    languageMode.value = localStorage.getItem('tcmseek-language') || 'bilingual'
-  }
-  
-  // 监听语言切换
-  window.addEventListener('storage', updateLanguageMode)
-  
+  const languageMode = locale
+
   // 计算属性：是否显示双语内容
   const showBilingual = computed(() => {
     return ['bilingual', 'en-cn'].includes(languageMode.value)
@@ -61,16 +52,6 @@ export function useLanguageMode() {
     }
   }
   
-  // 手动更新语言模式（从导航栏切换时调用）
-  const refreshLanguageMode = () => {
-    updateLanguageMode()
-  }
-  
-  // 监听 locale 变化，同步更新
-  watch(locale, () => {
-    updateLanguageMode()
-  })
-  
   return {
     languageMode,
     showBilingual,
@@ -78,8 +59,7 @@ export function useLanguageMode() {
     showEnglish,
     chineseOnly,
     englishOnly,
-    getDisplayName,
-    refreshLanguageMode
+    getDisplayName
   }
 }
 

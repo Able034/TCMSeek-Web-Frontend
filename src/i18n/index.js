@@ -1,15 +1,10 @@
 import { createI18n } from 'vue-i18n'
 import zh from './locales/zh'
 import en from './locales/en'
+import { loadPreference, savePreference } from '../composables/useConsent.js'
 
-// 获取保存的语言设置
-const savedLanguage = localStorage.getItem('tcmseek-language') || 'bilingual'
-
-// 根据语言设置决定默认语言
-let defaultLocale = 'zh'
-if (savedLanguage === 'en' || savedLanguage === 'en-cn') {
-  defaultLocale = 'en'
-}
+const savedLanguage = loadPreference('tcmseek-language')
+const defaultLocale = ['en', 'en-cn'].includes(savedLanguage) ? 'en' : 'zh'
 
 const i18n = createI18n({
   legacy: false, // 使用 Composition API 模式
@@ -21,22 +16,13 @@ const i18n = createI18n({
   }
 })
 
+document.documentElement.lang = defaultLocale === 'zh' ? 'zh-CN' : 'en'
+
+export function setLanguage(lang) {
+  if (lang !== 'zh' && lang !== 'en') return
+  i18n.global.locale.value = lang
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+  savePreference('tcmseek-language', lang)
+}
+
 export default i18n
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
