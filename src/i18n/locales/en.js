@@ -4,13 +4,17 @@ import { pa } from "element-plus/es/locales.mjs";
 export default {
   theme: {
     title: 'Appearance',
-    toggle: 'Appearance, {color}, {mode}',
+    toggle: 'Appearance, {color}, {mode}, {style}',
     close: 'Close appearance settings',
     reset: 'Reset appearance',
     mode: 'Display mode',
     light: 'Light',
     dark: 'Dark',
     system: 'System',
+    style: 'Visual style',
+    default: 'Default',
+    glass: 'Frosted Glass',
+    cel: 'Cel Shading',
     palette: 'Theme color',
     classic: 'Classic',
     gradients: 'Gradients',

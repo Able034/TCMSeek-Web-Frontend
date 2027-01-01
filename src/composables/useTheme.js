@@ -2,16 +2,20 @@ import { readonly, ref } from 'vue'
 
 const themeKey = 'tcmseek-theme'
 const modeKey = 'tcmseek-display-mode'
+const styleKey = 'tcmseek-visual-style'
 const palettes = {
   classic: ['herbal', 'porcelain', 'perilla', 'agarwood', 'cinnabar', 'ink'],
   gradients: ['lagoon', 'iris', 'wisteria', 'peach', 'sunrise', 'dusk']
 }
 const themes = Object.values(palettes).flat()
 const displayModes = ['light', 'dark', 'system']
+const visualStyles = ['default', 'glass', 'cel']
 const defaultTheme = 'herbal'
 const defaultMode = 'system'
+const defaultStyle = 'default'
 const currentTheme = ref(defaultTheme)
 const displayMode = ref(defaultMode)
+const visualStyle = ref(defaultStyle)
 const isDark = ref(false)
 let darkQuery
 
@@ -42,7 +46,9 @@ function applyMode() {
 export function initTheme() {
   currentTheme.value = loadPreference(themeKey, themes, defaultTheme)
   displayMode.value = loadPreference(modeKey, displayModes, defaultMode)
+  visualStyle.value = loadPreference(styleKey, visualStyles, defaultStyle)
   document.documentElement.dataset.theme = currentTheme.value
+  document.documentElement.dataset.visualStyle = visualStyle.value
   darkQuery ??= window.matchMedia?.('(prefers-color-scheme: dark)')
   darkQuery?.addEventListener?.('change', applyMode)
   applyMode()
@@ -52,7 +58,7 @@ if (import.meta.hot) {
   import.meta.hot.dispose(() => darkQuery?.removeEventListener?.('change', applyMode))
 }
 
-function changeAppearance({ theme, mode }) {
+function changeAppearance({ theme, mode, style }) {
   const update = () => {
     if (themes.includes(theme) && theme !== currentTheme.value) {
       currentTheme.value = theme
@@ -63,6 +69,11 @@ function changeAppearance({ theme, mode }) {
       displayMode.value = mode
       applyMode()
       savePreference(modeKey, mode)
+    }
+    if (visualStyles.includes(style) && style !== visualStyle.value) {
+      visualStyle.value = style
+      document.documentElement.dataset.visualStyle = style
+      savePreference(styleKey, style)
     }
   }
 
@@ -77,11 +88,14 @@ export function useTheme() {
   return {
     palettes,
     displayModes,
+    visualStyles,
     currentTheme: readonly(currentTheme),
     displayMode: readonly(displayMode),
+    visualStyle: readonly(visualStyle),
     isDark: readonly(isDark),
     setTheme: theme => changeAppearance({ theme }),
     setDisplayMode: mode => changeAppearance({ mode }),
-    resetAppearance: () => changeAppearance({ theme: defaultTheme, mode: defaultMode })
+    setVisualStyle: style => changeAppearance({ style }),
+    resetAppearance: () => changeAppearance({ theme: defaultTheme, mode: defaultMode, style: defaultStyle })
   }
 }

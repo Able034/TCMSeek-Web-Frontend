@@ -9,7 +9,11 @@
       ref="trigger"
       type="button"
       class="theme-trigger"
-      :aria-label="t('theme.toggle', { color: t(`theme.${currentTheme}`), mode: t(`theme.${displayMode}`) })"
+      :aria-label="t('theme.toggle', {
+        color: t(`theme.${currentTheme}`),
+        mode: t(`theme.${displayMode}`),
+        style: t(`theme.${visualStyle}`)
+      })"
       :title="t('theme.title')"
       :aria-expanded="open"
       aria-controls="theme-panel"
@@ -38,6 +42,17 @@
           <span class="mode">
             <el-icon aria-hidden="true"><component :is="modeIcons[mode]" /></el-icon>
             {{ t(`theme.${mode}`) }}
+          </span>
+        </label>
+      </div>
+      <h3 id="style-title">{{ t('theme.style') }}</h3>
+      <div class="styles" role="radiogroup" aria-labelledby="style-title">
+        <label v-for="style in visualStyles" :key="style">
+          <input type="radio" name="visual-style" :value="style" :checked="style === visualStyle" @change="setVisualStyle(style)">
+          <span class="style-option">
+            <span class="preview" :class="style" aria-hidden="true"></span>
+            {{ t(`theme.${style}`) }}
+            <el-icon v-if="style === visualStyle" aria-hidden="true"><Check /></el-icon>
           </span>
         </label>
       </div>
@@ -72,7 +87,10 @@ import { useTheme } from '@/composables/useTheme'
 const emit = defineEmits(['open'])
 const { t } = useI18n()
 const modeIcons = { light: Sunny, dark: Moon, system: Monitor }
-const { palettes, displayModes, currentTheme, displayMode, setTheme, setDisplayMode, resetAppearance } = useTheme()
+const {
+  palettes, displayModes, visualStyles, currentTheme, displayMode, visualStyle,
+  setTheme, setDisplayMode, setVisualStyle, resetAppearance
+} = useTheme()
 const open = ref(false)
 const trigger = ref(null)
 
@@ -131,11 +149,11 @@ button:focus-visible, input:focus-visible + span {
 
 .theme-panel {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + 26px);
   right: 0;
   width: min(370px, calc(100vw - 32px));
-  max-height: calc(100vh - 92px);
-  max-height: calc(100dvh - 92px);
+  max-height: calc(100vh - 104px);
+  max-height: calc(100dvh - 104px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 14px 18px 10px;
@@ -152,10 +170,10 @@ header {
 }
 
 h2 { font-size: 17px; color: var(--theme-ink); }
-h3 { font-size: 13px; color: var(--theme-text); margin: 14px 0 10px; }
+h3 { font-size: 13px; color: var(--theme-text); margin: 12px 0 8px; }
 .close { width: 32px; height: 32px; }
 
-.modes, .palette {
+.modes, .styles, .palette {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -200,8 +218,88 @@ input:checked + .mode {
   box-shadow: inset 0 0 0 1px var(--theme-border), 0 1px 5px rgba(10, 18, 30, .12);
 }
 
+.styles { gap: 8px; }
+
+.style-option {
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  height: 100%;
+  padding: 6px 2px;
+  border-radius: 10px;
+  background: var(--theme-bg);
+  box-shadow: inset 0 0 0 1px var(--theme-line);
+}
+
+.style-option .el-icon {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  border-radius: 50%;
+  padding: 2px;
+  width: 15px;
+  height: 15px;
+  color: white;
+  background: var(--theme-solid);
+}
+
+label:hover .style-option { box-shadow: inset 0 0 0 1px var(--theme-primary); }
+input:checked + .style-option {
+  color: var(--theme-dark);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--theme-primary);
+}
+
+/* 用相同的圆形和小卡片展示各风格在当前配色下的差异。 */
+.preview {
+  position: relative;
+  width: 52px;
+  height: 36px;
+}
+
+.preview::before, .preview::after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.preview::before {
+  top: 1px;
+  right: 1px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--theme-solid), var(--palette-deep));
+}
+
+.preview::after {
+  bottom: 2px;
+  left: 2px;
+  width: 38px;
+  height: 24px;
+  border-radius: 5px;
+  color: var(--theme-primary);
+  background:
+    linear-gradient(currentColor, currentColor) 6px 7px / 13px 3px no-repeat,
+    linear-gradient(var(--theme-border), var(--theme-border)) 6px 14px / 24px 3px no-repeat,
+    var(--el-bg-color-overlay);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 18%);
+}
+
+.glass::after {
+  background-color: color-mix(in srgb, var(--el-bg-color-overlay) 40%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 75%), 0 2px 5px var(--theme-shadow);
+}
+
+.cel::before { background: var(--theme-solid); }
+.cel::before, .cel::after {
+  box-shadow: 0 0 0 1.5px var(--theme-ink), 2px 2px 0 1.5px var(--theme-ink);
+}
+
 .palettes {
-  padding-bottom: 16px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--theme-line);
 }
 
@@ -217,7 +315,7 @@ input:checked + .mode {
   gap: 7px;
 }
 
-.option:lang(en) { font-size: 12px; }
+.option:lang(en), .style-option:lang(en) { font-size: 12px; }
 
 .swatch {
   display: grid;
@@ -261,9 +359,22 @@ input:checked + .mode, input:checked ~ .name {
   color: var(--theme-dark);
 }
 
+@media (max-height: 755px) {
+  h3 { margin: 8px 0 6px; }
+  .palette { row-gap: 8px; }
+  .option { gap: 4px; }
+  .palettes { padding-bottom: 8px; }
+}
+
+@media (max-width: 410px) {
+  .theme-panel { right: -4px; }
+}
+
 @media (max-width: 380px) {
   .theme-panel { padding-inline: 12px; }
   .mode { font-size: 12px; gap: 3px; }
-  .option:lang(en) { font-size: 11px; }
+  .option:lang(en), .style-option:lang(en) { font-size: 11px; }
+  .styles { gap: 5px; }
+  .preview { transform: scale(.88); }
 }
 </style>

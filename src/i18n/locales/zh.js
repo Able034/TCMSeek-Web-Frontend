@@ -3,13 +3,17 @@ import { da } from "element-plus/es/locales.mjs";
 export default {
   theme: {
     title: '外观设置',
-    toggle: '外观设置，当前为{color}，{mode}',
+    toggle: '外观设置，当前为{color}，{mode}，{style}风格',
     close: '关闭外观设置',
     reset: '恢复默认外观',
     mode: '显示模式',
     light: '浅色',
     dark: '深色',
     system: '跟随系统',
+    style: '视觉风格',
+    default: '默认',
+    glass: '雾透玻璃',
+    cel: '赛璐璐',
     palette: '主题颜色',
     classic: '经典配色',
     gradients: '渐变配色',

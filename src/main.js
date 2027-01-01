@@ -7,6 +7,7 @@ import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import './assets/styles/themes.css'
+import './assets/styles/visual-styles.css'
 import { initTheme } from './composables/useTheme'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
