@@ -45,12 +45,12 @@ test('历史外观不提前删除或覆盖，旧账号在授权前不自动填�
   initTheme()
   assert.equal(currentTheme.value, 'lagoon')
   assert.equal(loadAccount(), null)
-  setTheme('peach')
+  setTheme('artemisia')
   assert.equal(saved.get('tcmseek-theme'), 'lagoon')
   saveConsent({ preferences: true, account: false })
   saveAppearance()
   assert.equal(saved.has('rememberedAccount'), false)
-  assert.equal(saved.get('tcmseek-theme'), 'peach')
+  assert.equal(saved.get('tcmseek-theme'), 'artemisia')
 })
 
 test('全部允许后保存当前语言、外观和勾选的账号，重新加载后恢复', () => {
@@ -102,7 +102,8 @@ test('仅必要清理全部可选项，保留登录、工具状态和授权决�
   assert.equal(currentTheme.value, 'iris')
   reload()
   initTheme()
-  assert.equal(currentTheme.value, 'herbal')
+  assert.equal(currentTheme.value, 'lagoon')
+  assert.equal(visualStyle.value, 'glass')
   assert.deepEqual(consent.value, { preferences: false, account: false })
   assert.deepEqual(Object.fromEntries(saved), {
     loginUser: 'user', wemolUserName: 'tool', other: 'unrelated',

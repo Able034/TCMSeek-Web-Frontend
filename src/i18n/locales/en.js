@@ -22,11 +22,21 @@ export default {
     close: 'Close appearance settings',
     reset: 'Reset appearance',
     mode: 'Display mode',
+    welcome: {
+      title: 'Welcome animation',
+      always: 'Every launch',
+      daily: 'Once a day',
+      once: 'First visit only',
+      off: 'Off',
+      skip: 'Skip welcome animation',
+      storage: 'Allow language and appearance storage to remember this choice.',
+      disabled: 'Autoplay is paused while appearance storage is disabled.'
+    },
     light: 'Light',
     dark: 'Dark',
     system: 'System',
     style: 'Visual style',
-    default: 'Default',
+    default: 'Original',
     glass: 'Frosted Glass',
     cel: 'Cel Shading',
     linear: 'Linear',
@@ -44,9 +54,9 @@ export default {
     lagoon: 'Mint Lagoon',
     iris: 'Blue Iris',
     wisteria: 'Wisteria',
-    peach: 'Peach Bloom',
-    sunrise: 'Sunrise',
-    dusk: 'Violet Dusk'
+    artemisia: 'Artemisia',
+    ocean: 'Ocean Blue',
+    paper: 'Xuan Paper'
   },
   languageLabels: {
     bilingual: 'En-中',

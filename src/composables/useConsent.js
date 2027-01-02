@@ -4,7 +4,8 @@ const consentKey = 'tcmseek-consent-v1'
 const accountKey = 'rememberedAccount'
 const preferenceKeys = [
   'tcmseek-language', 'tcmseek-theme', 'tcmseek-display-mode',
-  'tcmseek-linear-mode', 'tcmseek-visual-style'
+  'tcmseek-linear-mode', 'tcmseek-visual-style',
+  'tcmseek-welcome-mode', 'tcmseek-welcome-day'
 ]
 
 function read(key) {

@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div id="app" :inert="welcoming">
     <CookieConsent />
     <Navigation />
     <main class="main-content">
@@ -32,17 +32,34 @@
       </div>
     </footer>
   </div>
+  <WelcomeIntro v-if="welcoming" :preview="preview" @finish="welcoming = false" />
 </template>
 
 <script setup>
-import { onMounted, onBeforeUnmount } from 'vue'
-import { useRoute } from 'vue-router'
+import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import WelcomeIntro from './welcome/WelcomeIntro.vue'
+import { shouldPlayWelcome } from './welcome/playback.js'
+import { useTheme } from './composables/useTheme'
 import Navigation from './components/Navigation.vue'
 import CookieConsent from './components/CookieConsent.vue'
 import { settingsOpen } from './composables/useConsent'
 import { startTimers, stopTimers, getUser } from './utils/auth'
 
 const route = useRoute()
+const { welcomeMode } = useTheme()
+const welcoming = ref(false)
+const preview = import.meta.env.DEV && location.pathname === '/welcome.html'
+
+// 每次文档启动只检查首个路由；站内返回首页不会重新触发。
+useRouter().isReady().then(() => {
+  if (route.name !== 'Home' || route.redirectedFrom) return
+  welcoming.value = preview || shouldPlayWelcome({
+    mode: welcomeMode.value,
+    navigationType: performance.getEntriesByType?.('navigation')[0]?.type,
+    reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  })
+})
 
 // 组件挂载时启动自动登出监控
 onMounted(() => {

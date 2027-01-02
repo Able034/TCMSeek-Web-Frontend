@@ -26,7 +26,7 @@ beforeEach(() => {
   saveConsent({ preferences: true, account: true })
 })
 
-function checkAppearance(theme, mode, dark, style = 'default') {
+function checkAppearance(theme, mode, dark, style = 'glass') {
   assert.equal(currentTheme.value, theme)
   assert.equal(root.dataset.theme, theme)
   assert.equal(displayMode.value, mode)
@@ -35,6 +35,15 @@ function checkAppearance(theme, mode, dark, style = 'default') {
   assert.equal(isDark.value, dark)
   assert.equal(root.dark, dark)
 }
+
+test('首次访问用雾透玻璃和薄荷晴湾，已保存的原版和本草绿仍然有效', () => {
+  initTheme()
+  checkAppearance('lagoon', 'system', false, 'glass')
+  saved.set('tcmseek-theme', 'herbal')
+  saved.set('tcmseek-visual-style', 'default')
+  initTheme()
+  checkAppearance('herbal', 'system', false, 'default')
+})
 
 test('旧版只保存了配色时，沿用该配色并默认跟随系统', () => {
   saved.set('tcmseek-theme', 'perilla')
@@ -53,19 +62,20 @@ test('切换风格不更改原有配色或模式，刷新后恢复，重置后�
   saved.set('tcmseek-display-mode', 'dark')
   initTheme()
   checkAppearance('iris', 'dark', true)
-  setVisualStyle('glass')
-  checkAppearance('iris', 'dark', true, 'glass')
-  assert.equal(saved.get('tcmseek-visual-style'), 'glass')
+  setVisualStyle('default')
+  checkAppearance('iris', 'dark', true, 'default')
+  assert.equal(saved.get('tcmseek-visual-style'), 'default')
   initTheme()
-  checkAppearance('iris', 'dark', true, 'glass')
+  checkAppearance('iris', 'dark', true, 'default')
   resetAppearance()
-  checkAppearance('herbal', 'system', false)
+  checkAppearance('lagoon', 'system', false)
   initTheme()
-  checkAppearance('herbal', 'system', false)
+  checkAppearance('lagoon', 'system', false)
 })
 
 test('所有配色、显示模式和视觉风格独立切换，系统变化只影响跟随系统模式', () => {
   initTheme()
+  assert.deepEqual(palettes.gradients, ['lagoon', 'iris', 'wisteria', 'artemisia', 'ocean', 'paper'])
   assert.deepEqual(visualStyles, ['default', 'glass', 'cel', 'linear', 'dashboard', 'glassmorphism'])
   for (const style of visualStyles) {
     setVisualStyle(style)
@@ -90,15 +100,15 @@ test('Linear 独立使用深色，切换风格时恢复原模式，重置后回�
   initTheme()
   setDisplayMode('light')
   setVisualStyle('linear')
-  checkAppearance('herbal', 'dark', true, 'linear')
+  checkAppearance('lagoon', 'dark', true, 'linear')
   setDisplayMode('system')
   initTheme()
-  checkAppearance('herbal', 'system', false, 'linear')
+  checkAppearance('lagoon', 'system', false, 'linear')
   setVisualStyle('dashboard')
-  checkAppearance('herbal', 'light', false, 'dashboard')
+  checkAppearance('lagoon', 'light', false, 'dashboard')
   resetAppearance()
   setVisualStyle('linear')
-  checkAppearance('herbal', 'dark', true, 'linear')
+  checkAppearance('lagoon', 'dark', true, 'linear')
 })
 
 test('非法偏好回退到默认值，禁用存储时仍可在当前页面切换', () => {
@@ -106,14 +116,14 @@ test('非法偏好回退到默认值，禁用存储时仍可在当前页面切�
   saved.set('tcmseek-display-mode', 'invalid')
   saved.set('tcmseek-visual-style', 'invalid')
   initTheme()
-  checkAppearance('herbal', 'system', false)
+  checkAppearance('lagoon', 'system', false)
   Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('blocked') } })
   initTheme()
-  setTheme('lagoon')
+  setTheme('herbal')
   setDisplayMode('dark')
   setVisualStyle('cel')
   setTheme('invalid')
   setDisplayMode('invalid')
   setVisualStyle('invalid')
-  checkAppearance('lagoon', 'dark', true, 'cel')
+  checkAppearance('herbal', 'dark', true, 'cel')
 })

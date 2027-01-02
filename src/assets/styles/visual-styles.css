@@ -1,4 +1,4 @@
-/* 风格只改变界面层次。配色和明暗仍由 themes.css 决定，默认风格不覆盖原样式。 */
+/* 风格只改变界面层次。配色和明暗仍由 themes.css 决定，原版风格不覆盖原样式。 */
 html[data-visual-style="glass"] {
   --glass-blur: none;
   --glass-edge: rgb(255 255 255 / 85%);

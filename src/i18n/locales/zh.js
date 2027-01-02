@@ -21,11 +21,21 @@ export default {
     close: '关闭外观设置',
     reset: '恢复默认外观',
     mode: '显示模式',
+    welcome: {
+      title: '欢迎动画',
+      always: '每次启动',
+      daily: '每日首次',
+      once: '仅首次访问',
+      off: '关闭',
+      skip: '跳过欢迎动画',
+      storage: '允许存储“语言与外观”后，才能记住播放频率。',
+      disabled: '未开启“语言与外观”存储，欢迎动画不会自动播放。'
+    },
     light: '浅色',
     dark: '深色',
     system: '跟随系统',
     style: '视觉风格',
-    default: '默认',
+    default: '原版',
     glass: '雾透玻璃',
     cel: '赛璐璐',
     linear: 'Linear 科研',
@@ -43,9 +53,9 @@ export default {
     lagoon: '薄荷晴湾',
     iris: '鸢尾晴空',
     wisteria: '紫藤花雾',
-    peach: '蜜桃微醺',
-    sunrise: '橘日初升',
-    dusk: '落霞暮紫'
+    artemisia: '青蒿浅绿',
+    ocean: '深海靛蓝',
+    paper: '宣纸暖灰'
   },
   languageLabels: {
     bilingual: '中英',

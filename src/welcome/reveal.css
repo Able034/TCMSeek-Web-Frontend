@@ -1,0 +1,25 @@
+/* 仅在欢迎层挂载期间接管入场效果，保留卡片已有的悬浮 transform。 */
+html.is-welcoming {
+  overflow: hidden;
+  padding-right: var(--ink-gutter, 0px);
+}
+html.is-welcoming .navbar, html.is-welcoming .consent { right: var(--ink-gutter, 0px); }
+html.is-welcoming .home .hero-content { transform: none !important; }
+html.is-welcoming .home .hero-title { opacity: var(--ink-title, 0); }
+html.is-welcoming .home .hero-illustration::before {
+  scale: var(--ink-orb, 0);
+  opacity: var(--ink-orb, 0);
+}
+html.is-welcoming .home .floating-card {
+  animation-play-state: paused;
+  opacity: var(--ink-card, 0);
+  scale: calc(.23 + .77 * var(--ink-card, 0));
+}
+html.is-welcoming .home .hero-illustration > :not(.floating-card) { opacity: var(--ink-orb, 0); }
+html.is-welcoming .home .hero-buttons { opacity: var(--ink-copy, 0); }
+html.is-welcoming .home .hero-subtitle, html.is-welcoming .home .hero-description {
+  opacity: var(--ink-copy, 0);
+  translate: 0 calc(12px * (1 - var(--ink-copy, 0)));
+}
+html.is-welcoming .navbar, html.is-welcoming .home > :not(.hero), html.is-welcoming .footer { opacity: var(--ink-page, 0); }
+html.is-welcoming .consent { opacity: var(--ink-notice, 0); }

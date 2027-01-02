@@ -1,5 +1,4 @@
 /* 色板同时用于页面根元素和选择器里的预览色块。 */
-:root:not([data-theme]),
 [data-theme="herbal"] {
   --theme-rgb: 45, 134, 89;
   --palette-deep: #1a5f4a;
@@ -55,6 +54,7 @@
 }
 
 /* 大面积背景使用柔和渐变，按钮使用同色系的深色端点，确保白字清晰。 */
+:root:not([data-theme]),
 [data-theme="lagoon"] {
   --theme-rgb: 0, 115, 102;
   --palette-deep: #2455a1;
@@ -79,28 +79,28 @@
   --hero-text: #371e4d;
 }
 
-[data-theme="peach"] {
-  --theme-rgb: 183, 53, 85;
-  --palette-deep: #aa4823;
-  --theme-light: #ff8899;
-  --theme-hero: linear-gradient(120deg, #ff9a9e, #fad0c4);
-  --hero-text: #5c2135;
+[data-theme="artemisia"] {
+  --theme-rgb: 49, 103, 79;
+  --palette-deep: #1c504b;
+  --theme-light: #72b698;
+  --theme-hero: linear-gradient(120deg, #e4edcd, #c2dcc4 48%, #88bcae);
+  --hero-text: #183d33;
 }
 
-[data-theme="sunrise"] {
-  --theme-rgb: 153, 86, 8;
-  --palette-deep: #b53530;
-  --theme-light: #ffa34c;
-  --theme-hero: linear-gradient(120deg, #f6d365, #fda085);
-  --hero-text: #542b0c;
+[data-theme="ocean"] {
+  --theme-rgb: 15, 105, 137;
+  --palette-deep: #1e487c;
+  --theme-light: #62b4d0;
+  --theme-hero: linear-gradient(120deg, #122e4d, #184869 54%, #246a7a);
+  --hero-text: #f3faff;
 }
 
-[data-theme="dusk"] {
-  --theme-rgb: 174, 67, 35;
-  --palette-deep: #7937b5;
-  --theme-light: #f08d77;
-  --theme-hero: linear-gradient(120deg, #fccb90, #d57eeb);
-  --hero-text: #401941;
+[data-theme="paper"] {
+  --theme-rgb: 106, 88, 65;
+  --palette-deep: #424e50;
+  --theme-light: #baa582;
+  --theme-hero: linear-gradient(120deg, #f5efe2, #e4dbca 52%, #b9beb8);
+  --hero-text: #383831;
 }
 
 /* 默认值的优先级低于各色板。色块在自己的作用域计算渐变，不继承当前配色。 */

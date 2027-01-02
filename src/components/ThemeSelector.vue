@@ -45,6 +45,16 @@
           </span>
         </label>
       </div>
+      <h3 id="welcome-title">{{ t('theme.welcome.title') }}</h3>
+      <div class="modes welcome-modes" role="radiogroup" aria-labelledby="welcome-title">
+        <label v-for="mode in welcomeModes" :key="mode">
+          <input type="radio" name="welcome-mode" :value="mode" :checked="mode === welcomeMode" @change="setWelcomeMode(mode)">
+          <span class="mode">{{ t(`theme.welcome.${mode}`) }}</span>
+        </label>
+      </div>
+      <p v-if="!consent?.preferences" class="welcome-note">
+        {{ t(consent ? 'theme.welcome.disabled' : 'theme.welcome.storage') }}
+      </p>
       <h3 id="style-title">{{ t('theme.style') }}</h3>
       <div class="styles" role="radiogroup" aria-labelledby="style-title">
         <label v-for="style in visualStyles" :key="style">
@@ -82,6 +92,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ClickOutside as vClickOutside } from 'element-plus'
 import { Check, Close, Monitor, Moon, RefreshLeft, Sunny } from '@element-plus/icons-vue'
+import { consent } from '@/composables/useConsent'
 import { useTheme } from '@/composables/useTheme'
 
 const emit = defineEmits(['open'])
@@ -89,6 +100,7 @@ const { t } = useI18n()
 const modeIcons = { light: Sunny, dark: Moon, system: Monitor }
 const {
   palettes, displayModes, visualStyles, currentTheme, displayMode, visualStyle,
+  welcomeModes, welcomeMode, setWelcomeMode,
   setTheme, setDisplayMode, setVisualStyle, resetAppearance
 } = useTheme()
 const open = ref(false)
@@ -209,6 +221,14 @@ input {
   gap: 6px;
   min-height: 36px;
   border-radius: 8px;
+}
+
+.welcome-note { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--theme-muted); }
+.welcome-modes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.welcome-modes:lang(en) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media (max-width: 355px) {
+  .welcome-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .mode .el-icon { font-size: 16px; }
