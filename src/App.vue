@@ -1,6 +1,6 @@
 <template>
   <div id="app" :inert="welcoming">
-    <CookieConsent />
+    <CookieConsent :suspended="welcoming" />
     <Navigation />
     <main class="main-content">
       <router-view v-slot="{ Component }">

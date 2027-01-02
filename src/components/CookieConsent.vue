@@ -1,10 +1,10 @@
 <template>
-  <section v-if="!consent || settingsOpen" class="consent" aria-labelledby="consent-title"
-    @keydown.esc="settingsOpen = false">
+  <dialog ref="dialog" class="consent" aria-labelledby="consent-title"
+    @cancel.prevent="settingsOpen = false" @keydown.esc.prevent="settingsOpen = false">
     <div class="consent-inner">
       <div class="consent-body">
         <div class="consent-header">
-          <h2 id="consent-title" ref="title" tabindex="-1">{{ t('consent.title') }}</h2>
+          <h2 id="consent-title" ref="title" tabindex="-1" autofocus>{{ t('consent.title') }}</h2>
           <button class="language" type="button" :lang="otherLocale" @click="setLanguage(otherLocale)">
             {{ otherLocale === 'en' ? 'English' : '中文' }}
           </button>
@@ -40,39 +40,46 @@
         <button type="button" @click="confirm(false, false)">{{ t('consent.essential') }}</button>
       </div>
     </div>
-  </section>
+  </dialog>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchPostEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Close } from '@element-plus/icons-vue'
 import { consent, saveConsent, settingsOpen, syncConsent } from '@/composables/useConsent'
 import { saveAppearance } from '@/composables/useTheme'
 import { setLanguage } from '@/i18n'
 
+const props = defineProps({ suspended: Boolean })
 const { t, locale } = useI18n()
 const otherLocale = computed(() => locale.value === 'en' ? 'zh' : 'en')
+const dialog = ref(null)
 const title = ref(null)
 const preferences = ref(true)
 const account = ref(true)
-let opener
 
 onMounted(() => window.addEventListener('storage', syncConsent))
 onBeforeUnmount(() => window.removeEventListener('storage', syncConsent))
 
-watch(settingsOpen, async open => {
-  if (!open) {
-    await nextTick()
-    if (opener?.isConnected) opener.focus()
-    else title.value?.focus()
-    return
+// 欢迎动画结束后再进入浏览器模态层，阻止点击和键盘焦点穿透到页面。
+watchPostEffect(() => {
+  const modal = dialog.value
+  if (!modal) return
+  if (props.suspended || (consent.value && !settingsOpen.value)) {
+    modal.close()
+  } else if (!modal.open) {
+    modal.showModal()
   }
-  opener = document.activeElement
-  preferences.value = consent.value?.preferences ?? true
-  account.value = consent.value?.account ?? true
+})
+
+watch(settingsOpen, async open => {
+  if (open) {
+    preferences.value = consent.value?.preferences ?? true
+    account.value = consent.value?.account ?? true
+  }
   await nextTick()
-  title.value?.focus()
+  if (dialog.value?.open) title.value.focus()
 })
 
 function confirm(allowPreferences, allowAccount) {
@@ -85,10 +92,18 @@ function confirm(allowPreferences, allowAccount) {
 </script>
 
 <style scoped>
+:global(html:has(dialog.consent[open])) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.consent::backdrop { background: rgb(9 23 36 / 32%); }
 .consent {
   position: fixed;
   inset: auto 0 0;
-  z-index: 2000;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  border: 0;
   max-height: 85dvh;
   overflow: auto;
   overscroll-behavior: contain;
